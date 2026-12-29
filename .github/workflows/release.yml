@@ -8,11 +8,11 @@ permissions:
   contents: write
 jobs:
   mac:
-    # Two kinds of Mac wait at the same time; the first one that is free publishes, the other one stops at the tag.
+    # Three kinds of Mac wait at the same time; the first one that is free publishes, the others stop at the tag.
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-26, macos-15]
+        os: [macos-26, macos-15, macos-15-intel]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     steps:
@@ -27,10 +27,29 @@ jobs:
           cat parts/app.tar.xz.* | tar xJf - -C app
       - run: npm ci
         working-directory: app
+      - name: On an Intel Mac, fetch the parts for Apple chips
+        if: runner.arch == 'X64'
+        run: |
+          mkdir arm && cp app/package.json app/package-lock.json arm/
+          (cd arm && npm ci --ignore-scripts --os=darwin --cpu=arm64)
+          for d in @img/sharp-darwin-arm64 @img/sharp-libvips-darwin-arm64 @esbuild/darwin-arm64; do rm -rf "app/node_modules/$d"; mkdir -p "app/node_modules/$(dirname $d)"; cp -R "arm/node_modules/$d" "app/node_modules/$d"; done
+          rm -rf app/node_modules/@esbuild/darwin-x64 app/node_modules/esbuild/bin/esbuild; cp arm/node_modules/@esbuild/darwin-arm64/bin/esbuild app/node_modules/esbuild/bin/esbuild
       - run: node tools/package.mjs --lite --dmg
         working-directory: app
       - run: node tools/package.mjs --dmg
         working-directory: app
+      - name: Every program in the apps must run on Apple chips
+        working-directory: app/dist
+        run: |
+          for a in "Worldsmith-darwin-arm64/Worldsmith.app" "Worldsmith Lite-darwin-arm64/Worldsmith Lite.app"; do
+            m="$a/Contents/Resources/app/node_modules"
+            test -f "$m/@esbuild/darwin-arm64/bin/esbuild"; ls "$m"/@img/sharp-darwin-arm64/lib/*.node "$m"/@img/sharp-libvips-darwin-arm64/lib/*.dylib
+            n=0; bad=0
+            while IFS= read -r -d '' p; do
+              if archs=$(lipo -archs "$p" 2>/dev/null); then n=$((n+1)); case " $archs " in *" arm64 "*) ;; *) echo "Not for Apple chips: $p ($archs)"; bad=1 ;; esac; fi
+            done < <(find "$a" -type f \( -perm +111 -o -name '*.dylib' -o -name '*.node' \) -print0)
+            echo "$n programs in $a"; test $n -gt 30; test $bad = 0
+          done
       - name: Name and check the files
         id: v
         working-directory: app
