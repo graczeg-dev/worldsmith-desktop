@@ -1,0 +1,51 @@
+# Builds both disk images from the archives in parts/ and publishes them as a release.
+name: release
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  mac:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Put the app together
+        run: |
+          mkdir app
+          cat parts/engines.tar.xz.* | tar xJf - -C app
+          cat parts/app.tar.xz.* | tar xJf - -C app
+      - run: npm ci
+        working-directory: app
+      - run: node tools/package.mjs --lite --dmg
+        working-directory: app
+      - run: node tools/package.mjs --dmg
+        working-directory: app
+      - name: Name and check the files
+        id: v
+        working-directory: app
+        run: |
+          mkdir out
+          mv dist/Worldsmith-Lite-*.dmg out/Worldsmith-Lite.dmg
+          mv dist/Worldsmith-*.dmg out/Worldsmith.dmg
+          hdiutil verify out/Worldsmith.dmg && hdiutil verify out/Worldsmith-Lite.dmg
+          (cd out && shasum -a 256 *.dmg > checksums.txt && cat checksums.txt)
+          echo "big=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+          echo "lite=$(node -p "require('./package.json').lite")" >> "$GITHUB_OUTPUT"
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.v.outputs.big }}-lite${{ steps.v.outputs.lite }}
+          name: Worldsmith ${{ steps.v.outputs.big }} and Worldsmith Lite ${{ steps.v.outputs.lite }}
+          body: |
+            **Worldsmith** for Macs with 48 GB memory or more, **Worldsmith Lite** for Macs with 16 GB or more. Both need an Apple chip and macOS 26.
+
+            macOS stops the app the first time because it is not registered with Apple yet: open it once, then choose Open Anyway in System Settings, Privacy & Security.
+          files: |
+            app/out/Worldsmith.dmg
+            app/out/Worldsmith-Lite.dmg
+            app/out/checksums.txt
