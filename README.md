@@ -12,6 +12,11 @@ Get it from the [latest release](https://github.com/graczeg-dev/worldsmith-deskt
 
 The current downloads are labeled Worldsmith and Worldsmith Lite.
 
+## What is in this repo
+
+- `website/`: the download page. Every change here goes live by itself.
+- `apps/`: the packed parts both Mac apps are built from. The finished apps are under [Releases](https://github.com/graczeg-dev/worldsmith-desktop/releases).
+
 ## Opening it the first time
 
 The app is not registered with Apple yet, so macOS stops it once. Drag it into Applications, open it, close the message, then go to **System Settings → Privacy & Security** and choose **Open Anyway**. After that it opens normally. On its first start it downloads its AI models.
