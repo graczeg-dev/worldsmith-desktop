@@ -1,4 +1,4 @@
-# Builds both disk images from the archives in parts/ and publishes them as a release.
+# Builds both disk images from the archives in apps/ and publishes them as a release.
 name: release
 on:
   workflow_dispatch:
@@ -23,8 +23,8 @@ jobs:
       - name: Put the app together
         run: |
           mkdir app
-          cat parts/engines.tar.xz.* | tar xJf - -C app
-          cat parts/app.tar.xz.* | tar xJf - -C app
+          cat apps/engines.tar.xz.* | tar xJf - -C app
+          cat apps/app.tar.xz.* | tar xJf - -C app
       - run: npm ci
         working-directory: app
       - name: On an Intel Mac, fetch the parts for Apple chips
