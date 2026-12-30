@@ -7,7 +7,7 @@ export function page(e) {
     throw Error();
   return new Response(
     `<!doctype html><html lang="en"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Lumnos Games · Account</title>
-<style>body{color:#eee;background:#101113;font:17px/1.55 system-ui;max-width:510px;margin:8vh auto;padding:20px}h1{letter-spacing:-.05em}button,input{border:0;padding:12px;border-radius:9px;margin:6px;font:inherit}input{width:90%}button{background:#ffd592;cursor:pointer}button:disabled{opacity:.5}section{margin:24px 0}small{color:#ccc}</style>
+<style>body{color:#eee;background:#101113;font:17px/1.55 system-ui;max-width:490px;margin:5vh auto;padding:20px;background:radial-gradient(ellipse at top,#28241e 0,#101113 62%) fixed}h1{letter-spacing:-.05em}button,input{border:0;padding:12px;border-radius:9px;margin:6px;font:inherit}input{width:90%}button{background:#ffd592;cursor:pointer}button:disabled{opacity:.5}section{margin:24px 0}small{color:#ccc}h1,#status{text-align:center}#auth{display:flex;justify-content:center}#status{color:#ddd;font-size:16px;text-wrap:balance}#status:empty{display:none}#issue{width:100%;margin:0}button:hover{filter:brightness(.94)}small{display:block;margin:10px 0}button:focus-visible{outline:3px solid #8badff}</style>
 <h1>Lumnos Games</h1><p id="status">Connecting securely…</p><div id="auth"></div><main hidden>
 <section><button id="issue">Get Mac sign-in code</button><input readonly hidden aria-label="Sign-in code"><small>Paste the code only into your Lumnos Games app within three minutes. Never share it.</small></section>
 <h2>Your Macs</h2><div id="devices"></div><p>Revoked devices can use a previously issued offline license for up to seven days, never beyond trial expiry.</p>
@@ -24,9 +24,22 @@ async function devices(){const list=await api('/devices');el('#devices').replace
  b.onclick=async()=>{await api('/revoke',{device:d.device});await devices()};el('#devices').append(b)}}
 async function start(){await Clerk.load();if(!Clerk.user){
  el('#status').textContent='Lite is free. Your 30-day Pro trial starts when you sign up. No card required.'
- Clerk.mountSignIn(el('#auth'),{routing:'hash',forceRedirectUrl:location.origin,signUpForceRedirectUrl:location.origin});return}
+ const options={routing:'hash',forceRedirectUrl:location.origin,signUpForceRedirectUrl:location.origin,signInForceRedirectUrl:location.origin,signUpUrl:location.origin+'/?signup=1',signInUrl:location.origin+'/',appearance:{variables:{colorPrimary:'#3246c5',borderRadius:'0.85rem'}}}
+ if(new URLSearchParams(location.search).has('signup'))Clerk.mountSignUp(el('#auth'),options)
+ else Clerk.mountSignIn(el('#auth'),options)
+ return}
  el('#status').textContent=Clerk.user.primaryEmailAddress.emailAddress;el('main').hidden=false;await devices()}
-el('#issue').onclick=async()=>{const field=el('input');field.value=(await api('/code')).code;field.hidden=false;field.select();setTimeout(()=>{field.value='';field.hidden=true},180000)}
+let expiry
+el('#issue').onclick=async()=>{
+ const field=el('input'),button=el('#issue')
+ button.disabled=true
+ try {
+  const {code}=await api('/code')
+  clearTimeout(expiry)
+  field.value=code;field.hidden=false;field.select()
+  expiry=setTimeout(()=>{field.value='';field.hidden=true},180000)
+ }finally{button.disabled=false}
+}
 el('#profile').onclick=()=>Clerk.openUserProfile()
 el('#out').onclick=()=>Clerk.signOut({redirectUrl:location.origin})
 el('#del').onclick=async()=>{if(prompt('Delete your account and device access? Local projects remain. Type DELETE to confirm.')==='DELETE'){await api('/delete',{confirm:'DELETE'});location.replace('/')}}
