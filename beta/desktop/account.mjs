@@ -77,7 +77,11 @@ async function action(name, value) {
     else info = "Finish your current work before restarting.";
     return state();
   }
-  if (task) return task;
+  if (task) {
+    if (name !== "logout") return task;
+    await task;
+    return action("logout");
+  }
   task = (async () => {
     try {
       info = "";
