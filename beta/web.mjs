@@ -12,7 +12,8 @@ export function page(e) {
 <section><button id="issue">Get Mac sign-in code</button><input readonly hidden aria-label="Sign-in code"><small>Paste the code only into your Lumnos Games app within three minutes. Never share it.</small></section>
 <h2>Your Macs</h2><div id="devices"></div><p>Revoked devices can use a previously issued offline license for up to seven days, never beyond trial expiry.</p>
 <button id="profile">Account settings</button><button id="out">Sign out of browser</button><button id="del">Delete account</button></main>
-<script crossorigin="anonymous" data-clerk-publishable-key="${e.CLERK_PK}" src="${host.origin}/npm/@clerk/clerk-js@5/dist/clerk.browser.js"></script>
+<script crossorigin="anonymous" src="${host.origin}/npm/@clerk/ui@1/dist/ui.browser.js"></script>
+<script crossorigin="anonymous" data-clerk-publishable-key="${e.CLERK_PK}" src="${host.origin}/npm/@clerk/clerk-js@6/dist/clerk.browser.js"></script>
 <script>
 const el=s=>document.querySelector(s)
 async function api(path,body={}){
@@ -22,7 +23,7 @@ window.onunhandledrejection=()=>el('#status').textContent='Unable to complete th
 async function devices(){const list=await api('/devices');el('#devices').replaceChildren();for(const d of list){
  const b=document.createElement('button');b.textContent='Revoke Mac '+d.device.slice(0,8)+' · '+new Date(d.seen*1000).toLocaleDateString()
  b.onclick=async()=>{await api('/revoke',{device:d.device});await devices()};el('#devices').append(b)}}
-async function start(){await Clerk.load();if(!Clerk.user){
+async function start(){await Clerk.load({ui:{ClerkUI:window.__internal_ClerkUICtor}});if(!Clerk.user){
  el('#status').textContent='Lite is free. Your 30-day Pro trial starts when you sign up. No card required.'
  const options={routing:'hash',forceRedirectUrl:location.origin,signUpForceRedirectUrl:location.origin,signInForceRedirectUrl:location.origin,signUpUrl:location.origin+'/?signup=1',signInUrl:location.origin+'/',appearance:{variables:{colorPrimary:'#3246c5',borderRadius:'0.85rem'}}}
  if(new URLSearchParams(location.search).has('signup'))Clerk.mountSignUp(el('#auth'),options)
