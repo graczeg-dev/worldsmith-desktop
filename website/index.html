@@ -3,156 +3,36 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Worldsmith for Mac</title>
-<meta name="description" content="Describe a game and your Mac makes it: rules, models, pictures, sounds. Free, offline, no account. Two downloads: Worldsmith and Worldsmith Lite.">
-<meta name="theme-color" content="#0c0d11">
-<meta property="og:title" content="Worldsmith for Mac">
+<title>Lumnos Games for Mac</title>
+<meta name="description" content="Describe a game and your Mac makes it: rules, models, pictures, sounds. Free, offline, no account. Two downloads: Lumnos Games and Lumnos Games Lite.">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:title" content="Lumnos Games for Mac">
 <meta property="og:description" content="Describe a game and your Mac makes it. Free, offline, no account.">
-<meta property="og:image" content="https://worldsmith-mac.pages.dev/img/share.jpg">
-<link rel="icon" href="img/icon.png"><link rel="preload" as="image" href="img/titan.webp" fetchpriority="high">
+<meta property="og:image" content="https://worldsmith-mac.pages.dev/img/skyport.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20width%3D%2244%22%20height%3D%2244%22%20aria-hidden%3D%22true%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2217%22%20fill%3D%22%233646dd%22%2F%3E%3Cpath%20fill%3D%22white%22%20d%3D%22M15%2012h13v25h23L40%2051H15z%22%2F%3E%3Cpath%20fill%3D%22%23ffbe65%22%20d%3D%22M44%207Q45%2020%2057%2021Q45%2022%2044%2034Q42%2022%2031%2021Q42%2020%2044%207%22%2F%3E%3C%2Fsvg%3E">
 <style>
-:root{--bg:#0c0d11;--panel:#14161c;--raise:#1d2028;--edge:#2b303b;--ink:#f4f2ed;--dim:#aab0bd;--gold:#f2b45c;--head:"Avenir Next Condensed","Avenir Next","Arial Narrow",system-ui,sans-serif;--text:-apple-system,"SF Pro Text",system-ui,sans-serif;--side:clamp(20px,6vw,104px);color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;background:var(--bg)}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--text);-webkit-font-smoothing:antialiased;overflow-x:clip}
-img,video{max-width:100%;display:block}a{color:inherit}p{margin:0}
-h1,h2,h3{font-family:var(--head);font-weight:800;line-height:1;margin:0;letter-spacing:-.01em;text-wrap:balance}
-h2{font-size:clamp(38px,5.2vw,68px)}h3{font-size:26px;font-weight:700;line-height:1.1}
-section{padding:clamp(56px,8vw,120px) var(--side)}
-.sub{color:var(--dim);font-size:19px;max-width:34em;margin-top:16px}
-:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:6px}::selection{background:var(--gold);color:#14100a}
-
-header{position:relative;min-height:min(100svh,940px);display:flex;flex-direction:column;padding:0 var(--side)}
-.sky{position:absolute;inset:0;background:url(img/titan.webp) 66% 40%/cover}
-.sky::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgb(12 13 17/.5),transparent 20%,transparent 56%,var(--bg) 99%),linear-gradient(90deg,rgb(12 13 17/.88),rgb(12 13 17/.46) 44%,transparent 72%)}
-nav{position:relative;display:flex;align-items:center;gap:6px 28px;padding:22px 0;font-weight:500}
-nav b{display:flex;align-items:center;gap:12px;font:800 25px var(--head);margin-right:auto}nav img{width:38px;border-radius:9px}
-nav a{text-decoration:none;padding:9px 0}nav a:hover{color:var(--gold)}
-.pitch{position:relative;margin:auto 0;padding:24px 0 84px;max-width:760px}
-h1{font-size:clamp(56px,8.4vw,124px);line-height:.94}
-.pitch>p{font-size:clamp(18px,1.6vw,21px);max-width:31em;margin:24px 0 32px}
-.pick{display:flex;flex-wrap:wrap;gap:14px}
-.get{flex:1 1 310px;max-width:372px;display:grid;grid-template-columns:54px 1fr;gap:0 14px;align-items:center;text-decoration:none;background:rgb(18 20 26/.94);border-radius:18px;padding:14px 20px 14px 14px;line-height:1.3;box-shadow:0 18px 50px rgb(0 0 0/.45);transition:background .15s}
-.get:hover{background:#282c37}.get img{width:54px;grid-row:span 2;border-radius:13px}.get b{font-size:17px;font-weight:650;align-self:end}.get span{font-size:15px;color:var(--dim);align-self:start}
-.get.first{background:var(--ink);color:#121318}.get.first span{color:#4c505b}.get.first:hover{background:#fff}
-
-.game{display:grid;grid-template-columns:minmax(0,2.15fr) minmax(270px,1fr);gap:clamp(22px,3vw,48px);align-items:end;margin-top:clamp(44px,6vw,84px)}
-.film{position:relative;border-radius:18px;overflow:hidden;background:var(--panel);aspect-ratio:16/9}.film video{width:100%;height:100%;object-fit:cover}
-.run{display:flex;justify-content:space-between;align-items:center;gap:14px}.run button{border:0;border-radius:11px;padding:9px 16px;font:600 15px var(--text);color:var(--ink);background:var(--raise);cursor:pointer;min-width:76px}.run button:hover{background:#282c37}
-.typed{background:var(--panel);border-radius:18px;padding:20px 22px;margin:18px 0 14px;font-size:18px;line-height:1.48}
-.game small{color:var(--dim);font-size:15px;display:block}
-
-.strip{padding-left:0;padding-right:0}.strip>div:first-child{padding:0 var(--side)}
-.kinds{display:grid;grid-auto-flow:column;grid-template-rows:auto auto;grid-auto-columns:clamp(216px,20vw,290px);gap:14px;overflow-x:auto;padding:36px var(--side) 18px;scrollbar-width:thin;scrollbar-color:var(--edge) transparent}
-.kinds figure{margin:0;position:relative;border-radius:14px;overflow:hidden}.kinds img{width:100%;height:auto;aspect-ratio:8/5;object-fit:cover}
-.kinds figcaption{position:absolute;inset:auto 0 0;padding:34px 14px 10px;font:700 20px/1.1 var(--head);background:linear-gradient(transparent,rgb(12 13 17/.86))}
-
-.looks figure{margin:44px 0 0;border-radius:18px;overflow:hidden;background:var(--panel);aspect-ratio:16/9;max-width:1180px}.looks figure img{width:100%;height:100%;object-fit:cover}
-.by{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}.by button{border:0;border-radius:11px;padding:11px 17px;font:600 16px var(--text);color:var(--ink);background:var(--raise);cursor:pointer}.by button:hover{background:#282c37}.by button[aria-pressed=true]{background:var(--gold);color:#17120a}
-.eds{display:grid;grid-template-columns:1fr 1fr;gap:clamp(18px,2.4vw,36px);margin-top:44px}
-.ed{background:var(--panel);border-radius:22px;overflow:hidden;display:flex;flex-direction:column}
-.ed>img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}.ed>div{padding:clamp(22px,2.6vw,38px);display:flex;flex-direction:column;flex:1}
-.ed h3{font-size:clamp(32px,3.2vw,44px);font-weight:800}.ed h3 i,nav i{font-style:normal;color:var(--gold)}.ed h3+p{color:var(--dim);margin:12px 0 24px}
-.need{display:flex;gap:38px;margin-bottom:22px;font-size:15px;color:var(--dim);line-height:1.25}.need b{display:block;font:800 44px/1 var(--head);color:var(--ink)}
-.ed dl{display:grid;grid-template-columns:7.6em 1fr;margin:0 0 28px;font-size:16px}.ed dt,.ed dd{margin:0;padding:10px 0;border-top:1px solid var(--edge)}.ed dt{color:var(--dim)}
-.go{margin-top:auto;display:block;text-align:center;border-radius:13px;padding:15px 24px;font-weight:650;font-size:17px;text-decoration:none;background:var(--ink);color:#121318}.go:hover{background:#fff}.ed .go+small{color:var(--dim);font-size:15px;margin-top:12px}
-
-.how ol{list-style:none;margin:44px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:26px 40px;counter-reset:n}
-.how li{counter-increment:n}.how li::before{content:counter(n);font:800 60px/1 var(--head);color:var(--gold)}.how h3{margin:10px 0 8px}.how p{color:var(--dim)}
-.start{background:var(--panel);display:grid;grid-template-columns:5fr 7fr;gap:clamp(28px,5vw,90px)}.start p{color:var(--dim);margin-top:16px}
-.start ol{margin:0;padding:0;list-style:none;counter-reset:s}.start li{counter-increment:s;display:grid;grid-template-columns:42px 1fr;padding:17px 0;border-bottom:1px solid var(--edge);font-size:18px}.start li:first-child{padding-top:6px}.start li::before{content:counter(s);font:800 26px/1.05 var(--head);color:var(--gold)}
-.ask{display:grid;grid-template-columns:repeat(3,1fr);gap:38px 48px;margin-top:44px}.ask p{color:var(--dim);margin-top:8px}
-footer{padding:30px var(--side);display:flex;flex-wrap:wrap;gap:10px 28px;color:var(--dim)}footer b{margin-right:auto;font:800 21px var(--head);color:var(--ink)}
-@media(max-width:960px){.game,.eds,.start{grid-template-columns:1fr}.game{align-items:start}.how ol,.ask{grid-template-columns:1fr 1fr}}
-@media(max-width:600px){nav a:not(.k){display:none}.how ol,.ask{grid-template-columns:1fr}.get{max-width:none}.sky{background-position:74% 30%}.sky::after{background:linear-gradient(180deg,rgb(12 13 17/.5),rgb(12 13 17/.42) 40%,var(--bg) 97%)}.pitch{margin:auto 0 0;padding-bottom:48px}.need{gap:28px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.get{transition:none}}
-.typed.long:not(.open){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:7;overflow:hidden;padding-bottom:0;border-bottom:1.1em solid transparent;background-clip:border-box}.more{margin:.2rem 0 1rem;padding:.3rem 0;background:none;border:0;color:inherit;font:inherit;font-size:.9rem;text-decoration:underline;text-underline-offset:.2em;cursor:pointer}
-</style>
-</head>
-<body>
-<header><div class="sky"></div>
-  <nav><b><img src="img/icon.png" alt="">Worldsmith</b><a href="#games">Games</a><a href="#editions">Two editions</a><a href="#first" class="k">First start</a></nav>
-  <div class="pitch">
-    <h1>What do you want to play?</h1>
-    <p>Describe a game and your Mac makes it: the rules, the models, the pictures and the sounds. Then it plays the result to find the faults before you do. Free, offline and without limits.</p>
-    <div class="pick">
-      <a class="get first" href="https://github.com/graczeg-dev/worldsmith-desktop/releases/latest/download/Worldsmith.dmg"><img src="img/icon.png" alt=""><b>Download Worldsmith</b><span>The full studio, for 48 GB memory</span></a>
-      <a class="get" href="https://github.com/graczeg-dev/worldsmith-desktop/releases/latest/download/Worldsmith-Lite.dmg"><img src="img/icon-lite.png" alt=""><b>Download Worldsmith Lite</b><span>For most Macs, from 16 GB memory</span></a>
-    </div>
-  </div>
-</header>
-
-<section id="games">
-  <h2>Typed in, played back</h2>
-  <p class="sub">Uncut footage of games made by Worldsmith Lite. The app&rsquo;s own test player is at the controls, and the text is exactly what was typed. Some games were updated to the newest engine before filming.</p>
-  <div id="list"></div>
-</section>
-
-<section class="strip">
-  <div><h2>Any kind of game</h2><p class="sub">Write your own sentence, or start from one of the 52 kinds in the app. These are the app&rsquo;s own pictures.</p></div>
-  <div class="kinds" id="kinds" tabindex="0" role="group" aria-label="Kinds of games"></div>
-</section>
-
-<section class="looks" id="looks">
-  <h2>An art style, when it fits</h2>
-  <p class="sub">Most games keep the look they were painted in. When an idea comes out of a comic, a silent film or an old arcade machine, the AI decides on one of 19 styles by itself. Here is one moment of the same game in some of them:</p>
-  <figure><img id="look" src="img/look-cel.webp" width="1080" height="608" loading="lazy" alt="The winter shooter with cel shading"></figure>
-  <div class="by" id="by" role="group" aria-label="Art style"></div>
-</section>
-
-<section id="editions">
-  <h2>Two editions, both free</h2>
-  <div class="eds">
-    <div class="ed"><img src="img/boss.webp" width="1280" height="800" loading="lazy" alt="A lone warrior faces a burning giant in a cathedral"><div>
-      <h3>Worldsmith</h3><p>The whole studio. Larger AI models, models of their own for music and for sounds, and an agent that writes games freely.</p>
-      <div class="need"><div><b>48 GB</b>memory or more</div><div><b>89 GB</b>free space</div></div>
-      <dl><dt>Writes</dt><dd>Qwen4 35B</dd><dt>Sculpts</dt><dd>Pixal3D, with skeletons and movements</dd><dt>Paints</dt><dd>FLUX.2 klein</dd><dt>Composes</dt><dd>ACE-Step 1.5</dd><dt>Makes sounds</dt><dd>MOSS-SoundEffect v2</dd></dl>
-      <a class="go" href="https://github.com/graczeg-dev/worldsmith-desktop/releases/latest/download/Worldsmith.dmg">Download Worldsmith</a><small>Apple chip, macOS 26. Loads about 80 GB of AI models on its first start.</small></div></div>
-    <div class="ed"><img src="img/explore.webp" width="1280" height="800" loading="lazy" alt="A traveller looks out over floating islands and waterfalls"><div>
-      <h3>Worldsmith <i>Lite</i></h3><p>The same idea on an ordinary Mac. It plans the game and writes rules of its own for it, and you can play while the art is still being made.</p>
-      <div class="need"><div><b>16 GB</b>memory or more</div><div><b>23 GB</b>free space</div></div>
-      <dl><dt>Writes</dt><dd>Qwen3.5 9B</dd><dt>Sculpts</dt><dd>TRELLIS.2, with skeletons and movements</dd><dt>Paints</dt><dd>FLUX.2 klein</dd><dt>Composes</dt><dd>In code, a new tune for every game</dd><dt>Makes sounds</dt><dd>In code, fitted to each thing</dd></dl>
-      <a class="go" href="https://github.com/graczeg-dev/worldsmith-desktop/releases/latest/download/Worldsmith-Lite.dmg">Download Worldsmith Lite</a><small>Apple chip, macOS 26. Loads about 21 GB of AI models on its first start.</small></div></div>
-  </div>
-</section>
-
-<section class="how">
-  <h2>After you press Make this game</h2>
-  <ol>
-    <li><h3>It reads all of it</h3><p>Every wish in your text goes on a list. The finished game is compared with that list.</p></li>
-    <li><h3>It writes the rules</h3><p>What no other game has is programmed for yours, then tried out and corrected.</p></li>
-    <li><h3>It makes the art</h3><p>Models, people that move, surfaces, skies and sounds, all new for this one game.</p></li>
-    <li><h3>It plays it first</h3><p>A test player looks for faults and has them mended. After that you say what should change.</p></li>
-  </ol>
-</section>
-
-<section class="start" id="first">
-  <div><h2>Opening it the first time</h2><p>The app is not registered with Apple yet, so macOS stops it once and asks you to confirm. After that it opens like any other app.</p><p>Not sure which edition fits? Choose the Apple menu, then About This Mac, and look at Memory.</p></div>
-  <ol><li>Open the downloaded file and drag the app into Applications.</li><li>Open the app. macOS says it could not check it. Choose Done.</li><li>Go to System Settings, Privacy &amp; Security, scroll down and choose Open Anyway.</li><li>Leave it open while it loads its AI models. This happens once, and you need no internet afterwards.</li></ol>
-</section>
-
-<section>
-  <h2>Good to know</h2>
-  <div class="ask">
-    <div><h3>What does it cost?</h3><p>Nothing. There is no account, no subscription and no number of games you may make.</p></div>
-    <div><h3>Where do my ideas go?</h3><p>Nowhere. The AI models run on your Mac, and your games stay in a folder on it.</p></div>
-    <div><h3>How long does a game take?</h3><p id="time">With Lite you can walk around in it after about four minutes. All the art, sound and music take 30 to 60 minutes more, and you can play while they arrive. Measured on an M5 Pro; older Macs are slower.</p></div>
-    <div><h3>Can I take games with me?</h3><p>Yes. A game can be saved as a web game or as a Mac app and sent to anyone.</p></div>
-    <div><h3>Is it as good as a studio?</h3><p>No. Small AI models make mistakes, and some ideas need a second try in other words. Tell it what is wrong and it changes it.</p></div>
-    <div><h3>Is anything off limits?</h3><p>A safety model on your Mac checks words, pictures and finished games. It cannot be switched off.</p></div>
-  </div>
-</section>
-<footer><b>Worldsmith</b><a href="https://github.com/graczeg-dev/worldsmith-desktop/releases">All versions</a><a href="https://github.com/graczeg-dev/worldsmith-desktop">GitHub</a></footer>
+*{box-sizing:border-box}body{margin:0;background:#f5f6fa;color:#192038;font:17px/1.55 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer}button,a{touch-action:manipulation}button:focus-visible,a:focus-visible{outline:4px solid #ef862a;outline-offset:4px}
+.wrap{width:min(1180px,89%);margin:auto}nav{background:white}nav div,footer div,.brand,.actions,.tabs{display:flex;align-items:center;gap:26px}nav div,footer div{min-height:78px;font-size:15px;font-weight:550}.brand{margin-right:auto;gap:11px;font-weight:850;letter-spacing:-1px;font-size:24px}.btn,.tabs button,.copy{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:0;border-radius:10px;padding:13px 21px;background:#3646dd;color:white;font-weight:650;font-size:16px}.btn:hover,button:hover{filter:brightness(.91)}nav .btn{padding:10px 18px;font-size:15px}nav a:not(.btn):hover,footer a:hover{color:#3646dd}
+header{position:relative;isolation:isolate;background:#112237;color:white;display:flex;align-items:end;min-height:clamp(530px,44vw,760px)}header img,header:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:67% 45%;z-index:-2}header:after{content:"";background:linear-gradient(90deg,#061426af,transparent 72%),linear-gradient(0deg,#061529a6,transparent 65%);z-index:-1}header .wrap{margin:0 auto;padding:100px 0 5.5vw}h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.04;letter-spacing:-.045em;font-weight:800}h1{font-size:clamp(58px,5.8vw,96px)}header p{max-width:550px;font-size:clamp(19px,1.6vw,24px);margin:20px 0 30px;line-height:1.4}.actions{gap:12px;flex-wrap:wrap}.actions .btn{background:white;color:#111a32}.actions .second{background:#111c3099;color:white;border:1px solid #ffffff80;backdrop-filter:blur(10px)}header small{position:absolute;right:2%;bottom:12px;font-size:12px;text-shadow:0 1px 4px black}
+section{padding:72px 0}h2{font-size:clamp(36px,3.7vw,56px)}h3{font-size:26px}.sub,article p,details p,li{color:#505b72}.sub{margin:14px 0 30px;max-width:760px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}article{overflow:hidden;border-radius:18px;background:white;box-shadow:0 3px 14px #121b360a;display:flex;flex-direction:column}video,#look{width:100%;aspect-ratio:16/9;object-fit:contain;background:#101422;display:block}article>div{padding:24px;display:flex;flex-direction:column;flex:1}article p{margin:14px 0 24px;font-size:16px}article small{color:#4451b9;font-weight:600;margin-bottom:10px}.copy{align-self:start;margin-top:auto;padding:9px 15px;background:#eff1ff;color:#3241bc;font-size:14px}.dark{background:#111a30;color:white}.dark .sub{color:#ccd3e6}.split{display:grid;grid-template-columns:2fr 3fr;align-items:center;gap:6%}.tabs{gap:8px;flex-wrap:wrap}.tabs button{background:#27334d;padding:9px 14px;font-size:14px}.tabs [aria-pressed=true]{background:white;color:#121d38}#look{border-radius:14px}.two{grid-template-columns:1fr 1fr}.two article{padding:32px}.two h3{display:flex;gap:14px;align-items:center;font-size:29px}.two .btn{margin-top:auto}.two article:last-child .btn{background:#006e70}.two p{font-size:17px}.two strong{margin-bottom:16px}.two small{color:#525b70;margin-top:12px}.white{background:white}details{border-bottom:1px solid #d8ddea;padding:18px 0}summary{cursor:pointer;font-weight:650}details p{margin-top:10px}li{margin-bottom:12px}footer div{padding:28px 0}
+@media(max-width:980px){.grid:not(.two){grid-template-columns:1fr 1fr}.split{grid-template-columns:1fr;gap:24px}nav .optional{display:none}header .wrap{padding-bottom:56px}}
+@media(max-width:720px){nav div{gap:8px;min-height:66px}nav a:not(.brand,.btn){display:none}.brand{font-size:19px;gap:7px}.brand svg{width:33px}nav .btn{font-size:14px;padding:9px 12px}header{min-height:620px}header img{height:66%;object-position:73% center}header:after{background:linear-gradient(0deg,#112237 34%,transparent 72%)}header .wrap{padding-top:260px}h1{font-size:clamp(42px,10vw,63px)}header p{font-size:18px}.actions .btn{font-size:14px;padding:12px}.grid,.grid:not(.two){grid-template-columns:1fr}section{padding:46px 0}.two article{padding:22px}footer div{flex-wrap:wrap;gap:14px}footer .brand{width:100%}}
+</style></head><body>
+<nav><div class="wrap"><a class="brand" href="#"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="44" height="44" aria-hidden="true"><rect width="64" height="64" rx="17" fill="#3646dd"/><path fill="white" d="M15 12h13v25h23L40 51H15z"/><path fill="#ffbe65" d="M44 7Q45 20 57 21Q45 22 44 34Q42 22 31 21Q42 20 44 7"/></svg>Lumnos Games</a><a href="#games">Game examples</a><a class="optional" href="#looks">Art styles</a><a href="#first">Setup</a><a class="optional" href="https://github.com/graczeg-dev/worldsmith-desktop">GitHub ↗</a><a class="btn" href="#editions">Download</a></div></nav>
+<header><img src="img/skyport.jpg" fetchpriority="high" alt=""><div class="wrap"><h1>Describe a game.<br>Then play it.</h1><p>Lumnos Games builds the rules, art and sound on your Mac, then playtests your game. Free to use, even offline after setup.</p><div class="actions"><a class="btn" href="#editions">Download for Mac ↓</a><a class="btn second" href="#games">See gameplay</a></div></div><small>Skyport · Concept art</small></header>
+<main><section class="wrap" id="games"><h2>From prompt to gameplay</h2><p class="sub">Watch the built-in test player try six games made with Lumnos Games Lite. Copy an original prompt to make your own version. Some games were updated before recording.</p>
+<div class="grid"><article><video aria-label="A small fox jumps from one floating island to the next" controls playsinline preload="none" poster="img/fox.webp" src="img/fox.mp4"></video><div><small>3D platformer, 27 pieces of art and sound</small><h3>Scarved Fox Sky</h3><p>A 3D platformer where a small fox with a red scarf jumps over floating islands grown around broken old sailing ships high in the sky, collects golden compasses and looks for her lost family. Warm evening light, waterfalls falling into the clouds.</p><button class="copy" aria-label="Copy prompt for Scarved Fox Sky">Copy prompt</button></div></article><article><video aria-label="A black car races through a rainy city at night" controls playsinline preload="none" poster="img/race.webp" src="img/race.mp4"></video><div><small>3D racing, 32 pieces of art and sound</small><h3>Neon Drift</h3><p>A street race at night through a rainy neon harbour city, with fast tuned cars, drifting and nitro</p><button class="copy" aria-label="Copy prompt for Neon Drift">Copy prompt</button></div></article><article><video aria-label="A copper robot chef cooks to the beat in a warm night kitchen" controls playsinline preload="none" poster="img/beat.webp" src="img/beat.mp4"></video><div><small>2D rhythm game, four songs composed for it</small><h3>Potful Soup</h3><p>a cheerful rhythm game: a little copper robot chef cooks soup in a cozy night kitchen, vegetables fall towards the pot and I press the keys exactly on the beat of the music</p><button class="copy" aria-label="Copy prompt for Potful Soup">Copy prompt</button></div></article><article><video aria-label="A soldier fights an armoured guard beside a white snow truck" controls playsinline preload="none" poster="img/soldier.webp" src="img/soldier.mp4"></video><div><small>First-person sabotage, 33 models made for it</small><h3>Frost Protocol</h3><p>a soldier alone behind enemy lines in a snowy mountain base, first person, steal the plans and escape by truck</p><button class="copy" aria-label="Copy prompt for Frost Protocol">Copy prompt</button></div></article><article><video aria-label="A stolen armoured car races through a rainy city of robots" controls playsinline preload="none" poster="img/cityp3.webp" src="img/cityp3.mp4"></video><div><small>Open city, 28 models made for it</small><h3>Iron Rain City</h3><p>an open city like gta where you can steal cars, the police comes after you, but everyone is a robot</p><button class="copy" aria-label="Copy prompt for Iron Rain City">Copy prompt</button></div></article><article><video aria-label="Robot wolves attack in a snowy base under northern lights" controls playsinline preload="none" poster="img/wolves.webp" src="img/wolves.mp4"></video><div><small>First-person shooter, 38 pieces of art and sound</small><h3>Iron Aurora</h3><p>a first person shooter where im hunting robot wolves and a giant mech in a frozen soviet base at night with northern lights. shotgun and a crossbow-like railgun</p><button class="copy" aria-label="Copy prompt for Iron Aurora">Copy prompt</button></div></article></div></section>
+<section class="dark" id="looks"><div class="wrap split"><div><h2>One scene,<br>eight styles</h2><p class="sub">Compare the same moment in Frost Protocol. Try ink for stark silhouettes or neon for glowing edges.</p><div class="tabs" id="by"></div></div><img id="look" src="img/look-cel.webp" alt="Snowy base in cel shading" loading="lazy"></div></section>
+<section class="wrap"><h2>Try a new idea</h2><p class="sub">Three starter prompts to remix. The pictures show genres from the app, not finished games.</p><div class="grid"><article><img loading="lazy" src="img/k-3d-flying.webp" width="480" height="300" style="width:100%;height:auto" alt=""><div><h3>Skyport Express</h3><p>Fly a mail plane between floating villages before sunset. Dive through waterfall arches for speed. Your winged fox taps one ear when a hidden landing strip is nearby.</p><button class="copy" aria-label="Copy prompt for Skyport Express">Copy prompt</button></div></article><article><img loading="lazy" src="img/k-2d-detective.webp" width="480" height="300" style="width:100%;height:auto" alt=""><div><h3>The Thirteenth Chime</h3><p>Solve a theft on a train stuck in a five-minute loop. Each time the clock strikes thirteen, everyone forgets except you. Keep one object per loop to catch the thief.</p><button class="copy" aria-label="Copy prompt for The Thirteenth Chime">Copy prompt</button></div></article><article><img loading="lazy" src="img/k-3d-fishing.webp" width="480" height="300" style="width:100%;height:auto" alt=""><div><h3>Midnight Radio</h3><p>Fish from a lighthouse pier at midnight. Tune an old radio to find each species, then reel in time with its song. Catch three glowing fish to relight the beacon.</p><button class="copy" aria-label="Copy prompt for Midnight Radio">Copy prompt</button></div></article></div></section><section style="padding-top:0" id="editions" class="wrap"><h2>Choose your download</h2><p class="sub">Both editions are free and require Apple silicon and macOS 26 or later. Check your memory under Apple menu → About This Mac.</p><div class="grid two">
+<article><h3><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="44" height="44" aria-hidden="true"><rect width="64" height="64" rx="17" fill="#3646dd"/><path fill="white" d="M15 12h13v25h23L40 51H15z"/><path fill="#ffbe65" d="M44 7Q45 20 57 21Q45 22 44 34Q42 22 31 21Q42 20 44 7"/></svg> Lumnos Games</h3><p>Use larger AI models to write custom game rules and generate music and sound effects.</p><strong>48 GB memory · 89 GB free space</strong><a class="btn" href="https://github.com/graczeg-dev/worldsmith-desktop/releases/latest/download/Worldsmith.dmg">Download full studio ↓</a><small>First launch downloads about 80 GB of AI models.</small></article><article><h3><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="44" height="44" aria-hidden="true"><rect width="64" height="64" rx="17" fill="#006e70"/><path fill="white" d="M15 12h13v25h23L40 51H15z"/><path fill="#adffdb" d="M44 7Q45 20 57 21Q45 22 44 34Q42 22 31 21Q42 20 44 7"/></svg> Lumnos Games Lite</h3><p>Start playing with temporary models while Lite finishes the artwork. A good fit for smaller Macs.</p><strong>16 GB memory · 23 GB free space</strong><a class="btn" href="https://github.com/graczeg-dev/worldsmith-desktop/releases/latest/download/Worldsmith-Lite.dmg">Download Lite ↓</a><small>First launch downloads about 21 GB of AI models.</small></article></div><p class="sub">The installers still use the Worldsmith and Worldsmith Lite names.</p></section>
+<section class="white" id="first"><div class="wrap split"><div><h2>First launch</h2><p class="sub">Keep your Mac online for the initial model download. Once setup finishes, you can make games offline.</p></div><ol><li>Open the disk image and drag the app into Applications.</li><li>Open the app. If macOS can’t verify it, choose Done.</li><li>Only if you trust the download, go to System Settings → Privacy &amp; Security and choose Open Anyway.</li><li>Leave the app open while the models download.</li></ol></div></section>
+<section class="wrap"><h2>Common questions</h2><details><summary>What does it cost?</summary><p>Both editions are free. You can make as many games as you like without an account or subscription.</p></details><details><summary>Where do my ideas go?</summary><p>Nowhere. The AI models run on your Mac, and your games stay in a folder on it.</p></details><details><summary>How long does a game take?</summary><p>With Lite you can walk around in it after about four minutes. All the art, sound and music take 30 to 60 minutes more, and you can play while they arrive. Measured on an M5 Pro; older Macs are slower.</p></details><details><summary>Can I take games with me?</summary><p>Yes. A game can be saved as a web game or as a Mac app and sent to anyone.</p></details><details><summary>Is it as good as a studio?</summary><p>No. Small AI models make mistakes, and some ideas need a second try in other words. Tell it what is wrong and it changes it.</p></details><details><summary>Is anything off limits?</summary><p>A safety model on your Mac checks words, pictures and finished games. It cannot be switched off.</p></details></section></main>
+<footer class="white"><div class="wrap"><a class="brand" href="#"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="44" height="44" aria-hidden="true"><rect width="64" height="64" rx="17" fill="#3646dd"/><path fill="white" d="M15 12h13v25h23L40 51H15z"/><path fill="#ffbe65" d="M44 7Q45 20 57 21Q45 22 44 34Q42 22 31 21Q42 20 44 7"/></svg>Lumnos Games</a><a href="https://github.com/graczeg-dev/worldsmith-desktop/releases">All releases</a><a href="https://github.com/graczeg-dev/worldsmith-desktop">GitHub ↗</a></div></footer>
 <script>
-{ const L = { none: 'As it was made', cel: 'Cel shading', comic: 'Comic book', pixel: 'Pixel art', ink: 'Ink drawing', oil: 'Oil painting', water: 'Watercolour', neon: 'Neon lines' }, by = document.getElementById('by'), im = document.getElementById('look'); for (const [k, t] of Object.entries(L)) { const b = document.createElement('button'); b.textContent = t; b.setAttribute('aria-pressed', k === 'cel'); b.onpointerenter = () => { new Image().src = `img/look-${k}.webp`; }; b.onclick = () => { im.src = `img/look-${k}.webp`; im.alt = `The winter shooter: ${t}`; for (const x of by.children) x.setAttribute('aria-pressed', x === b); }; by.append(b); } }{
-const GAMES=[{"file":"race","name":"Neon Drift","alt":"A black car races through a rainy city at night","words":"A street race at night through a rainy neon harbour city, with fast tuned cars, drifting and nitro","note":"3D racing, 32 pieces of art and sound"},{"file":"cityp3","name":"Iron Rain City","alt":"A stolen armoured car races through a rainy city of robots","words":"an open city like gta where you can steal cars, the police comes after you, but everyone is a robot","note":"Open city, 28 models made for it"},{"file":"fox","name":"Scarved Fox Sky","alt":"A small fox jumps from one floating island to the next","words":"A 3D platformer where a small fox with a red scarf jumps over floating islands grown around broken old sailing ships high in the sky, collects golden compasses and looks for her lost family. Warm evening light, waterfalls falling into the clouds.","note":"3D platformer, 27 pieces of art and sound"},{"file":"soldier","name":"Frost Protocol","alt":"A soldier fights an armoured guard beside a white snow truck","words":"a soldier alone behind enemy lines in a snowy mountain base, first person, steal the plans and escape by truck","note":"First-person sabotage, 33 models made for it"},{"file":"beat","name":"Potful Soup","alt":"A copper robot chef cooks to the beat in a warm night kitchen","words":"a cheerful rhythm game: a little copper robot chef cooks soup in a cozy night kitchen, vegetables fall towards the pot and I press the keys exactly on the beat of the music","note":"2D rhythm game, four songs composed for it"},{"file":"wolves","name":"Iron Aurora","alt":"Robot wolves attack in a snowy base under northern lights","words":"a first person shooter where im hunting robot wolves and a giant mech in a frozen soviet base at night with northern lights. shotgun and a crossbow-like railgun","note":"First-person shooter, 38 pieces of art and sound"}];
-const KINDS=[['3d-racing','Racing'],['2d-runner','Runner'],['3d-platformer','3D platformer'],['2d-farm','Farm'],['3d-horror','Horror'],['2d-cards','Cards'],['3d-boat','Ships'],['2d-detective','Detective'],['3d-rpg','Role-playing'],['2d-shooter','Space shooter'],['3d-survival','Survival'],['2d-cooking','Cooking'],['3d-strategy','Strategy'],['2d-metroid','Exploring'],['3d-fishing','Fishing'],['2d-board','Board game'],['3d-flying','Flying'],['3d-tycoon','Tycoon']];
-const esc=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-document.getElementById('kinds').innerHTML=KINDS.map(([f,n])=>`<figure><img src="img/k-${f}.webp" alt="" width="480" height="300" loading="lazy"><figcaption>${n}</figcaption></figure>`).join('');
-document.getElementById('list').innerHTML=GAMES.map(g=>`<article class="game"><div class="film"><video src="img/${g.file}.mp4" poster="img/${g.file}.webp" muted loop playsinline preload="none" aria-label="${esc(g.alt)}"></video></div><div><h3>${esc(g.name)}</h3><p class="typed${g.words.length>330?" long":""}">${esc(g.words)}</p>${g.words.length>330?`<button type="button" class="more" aria-expanded="false">Show all of it</button>`:""}<div class="run"><small>${esc(g.note)}</small><button type="button" aria-label="Play or pause the video of ${esc(g.name)}">Play</button></div></div></article>`).join('');
-const look=new IntersectionObserver(l=>{for(const e of l){const v=e.target;if(!e.isIntersecting)v.pause();else if(!still&&!v.dataset.off)v.play().catch(()=>{});}},{threshold:.35});
-for(const v of document.querySelectorAll('.film video')){const b=v.closest('.game').querySelector('.run button');v.onplay=()=>b.textContent='Pause';v.onpause=()=>b.textContent='Play';b.onclick=()=>{if(v.paused){delete v.dataset.off;v.play();}else{v.dataset.off=1;v.pause();}};look.observe(v);}
-}for(const b of document.querySelectorAll('.more'))b.onclick=()=>{const o=b.previousElementSibling.classList.toggle('open');b.textContent=o?'Show less':'Show all of it';b.setAttribute('aria-expanded',o);};
-</script>
-</body>
-</html>
+const look=document.querySelector('#look'),tabs=document.querySelector('#by');
+for(const [key,label] of Object.entries({none:'Original',cel:'Cel shading',comic:'Comic',pixel:'Pixel art',ink:'Ink',oil:'Oil',water:'Watercolor',neon:'Neon'})){
+const b=document.createElement('button');b.textContent=label;b.setAttribute('aria-pressed',key==='cel');tabs.append(b);
+b.onclick=()=>{look.src='img/look-'+key+'.webp';look.alt='Snowy base in '+label;for(const x of tabs.children)x.setAttribute('aria-pressed',x===b)}}
+for(const b of document.querySelectorAll('.copy'))b.onclick=async()=>{const p=b.previousElementSibling;b.textContent="Copying…";try{await navigator.clipboard.writeText(p.textContent);b.textContent='Copied ✓'}catch{getSelection().selectAllChildren(p);b.textContent='Selected — copy text'}setTimeout(()=>b.textContent='Copy prompt',2200)}
+for(const v of document.querySelectorAll('video'))v.onplay=()=>{for(const other of document.querySelectorAll('video'))if(v!==other)other.pause()}
+</script></body></html>
