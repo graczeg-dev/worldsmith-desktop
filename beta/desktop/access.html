@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'"
+  /><title>Lumnos Games</title>
+  <style>
+    body {
+      background: radial-gradient(ellipse at top right, #33291c, #111217 58%);
+      color: white;
+      font: 15px/1.5 system-ui;
+      margin: 0;
+      padding: 34px;
+    }
+    h1 {
+      font-size: 34px;
+      line-height: 1.1;
+      letter-spacing: -1.4px;
+      margin: 16px 0;
+    }
+    small {
+      letter-spacing: 2px;
+      color: #f3ca92;
+    }
+    p {
+      color: #c3c5ce;
+    }
+    input,
+    button {
+      box-sizing: border-box;
+      border: 0;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font: inherit;
+      margin: 5px 4px 5px 0;
+      color: white;
+      background: #32333a;
+    }
+    input {
+      width: 100%;
+      background: #0c0e12;
+      border: 1px solid #444;
+    }
+    button {
+      cursor: pointer;
+      font-weight: 600;
+    }
+    #browser,
+    #exchange {
+      background: #ffdc9e;
+      color: #17130f;
+    }
+    hr {
+      border: 0;
+      border-top: 1px solid #ffffff24;
+      margin: 24px 0;
+    }
+    #message {
+      color: #ffc380;
+    }
+    #updates {
+      max-height: 74px;
+      overflow: auto;
+    }
+  </style>
+  <small>LUMNOS GAMES</small>
+  <h1 id="title">Your account</h1>
+  <p id="intro"></p>
+  <button id="browser">Sign in with your browser ↗</button>
+  <form hidden>
+    <input
+      aria-label="One-time code"
+      placeholder="Paste your one-time code"
+      autocomplete="off"
+      type="password"
+      maxlength="64"
+      required
+    /><button id="exchange">Connect this Mac</button>
+  </form>
+  <button id="skip" hidden>Continue with Lite</button
+  ><button id="refresh">Refresh access</button
+  ><button id="logout">Sign out</button>
+  <p id="message" role="status"></p>
+  <hr />
+  <strong>Software updates</strong>
+  <p id="updates"></p>
+  <button id="check">Check for updates</button
+  ><button id="install" hidden>Restart and install</button>
+  <script src="access.js"></script>
+</html>

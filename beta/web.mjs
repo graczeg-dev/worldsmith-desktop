@@ -1,0 +1,45 @@
+export function page(e) {
+  const host = new URL(e.CLERK_ISSUER);
+  if (
+    host.protocol !== "https:" ||
+    !/^pk_(test|live)_[a-zA-Z0-9_-]+$/.test(e.CLERK_PK)
+  )
+    throw Error();
+  return new Response(
+    `<!doctype html><html lang="en"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Lumnos Games · Account</title>
+<style>body{color:#eee;background:#101113;font:17px/1.55 system-ui;max-width:510px;margin:8vh auto;padding:20px}h1{letter-spacing:-.05em}button,input{border:0;padding:12px;border-radius:9px;margin:6px;font:inherit}input{width:90%}button{background:#ffd592;cursor:pointer}button:disabled{opacity:.5}section{margin:24px 0}small{color:#ccc}</style>
+<h1>Lumnos Games</h1><p id="status">Connecting securely…</p><div id="auth"></div><main hidden>
+<section><button id="issue">Get Mac sign-in code</button><input readonly hidden aria-label="Sign-in code"><small>Paste the code only into your Lumnos Games app within three minutes. Never share it.</small></section>
+<h2>Your Macs</h2><div id="devices"></div><p>Revoked devices can use a previously issued offline license for up to seven days, never beyond trial expiry.</p>
+<button id="profile">Account settings</button><button id="out">Sign out of browser</button><button id="del">Delete account</button></main>
+<script crossorigin="anonymous" data-clerk-publishable-key="${e.CLERK_PK}" src="${host.origin}/npm/@clerk/clerk-js@5/dist/clerk.browser.js"></script>
+<script>
+const el=s=>document.querySelector(s)
+async function api(path,body={}){
+ const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+await Clerk.session.getToken()},body:JSON.stringify(body)})
+ if(!r.ok)throw Error();return r.json()}
+window.onunhandledrejection=()=>el('#status').textContent='Unable to complete that request. Refresh and sign in again.'
+async function devices(){const list=await api('/devices');el('#devices').replaceChildren();for(const d of list){
+ const b=document.createElement('button');b.textContent='Revoke Mac '+d.device.slice(0,8)+' · '+new Date(d.seen*1000).toLocaleDateString()
+ b.onclick=async()=>{await api('/revoke',{device:d.device});await devices()};el('#devices').append(b)}}
+async function start(){await Clerk.load();if(!Clerk.user){
+ el('#status').textContent='Lite is free. Your 30-day Pro trial starts when you sign up. No card required.'
+ Clerk.mountSignIn(el('#auth'),{routing:'hash',forceRedirectUrl:location.origin,signUpForceRedirectUrl:location.origin});return}
+ el('#status').textContent=Clerk.user.primaryEmailAddress.emailAddress;el('main').hidden=false;await devices()}
+el('#issue').onclick=async()=>{const field=el('input');field.value=(await api('/code')).code;field.hidden=false;field.select();setTimeout(()=>{field.value='';field.hidden=true},180000)}
+el('#profile').onclick=()=>Clerk.openUserProfile()
+el('#out').onclick=()=>Clerk.signOut({redirectUrl:location.origin})
+el('#del').onclick=async()=>{if(prompt('Delete your account and device access? Local projects remain. Type DELETE to confirm.')==='DELETE'){await api('/delete',{confirm:'DELETE'});location.replace('/')}}
+start()
+</script></html>`,
+    {
+      headers: {
+        "Content-Type": "text/html;charset=utf-8",
+        "Cache-Control": "no-store",
+        "Referrer-Policy": "no-referrer",
+        "X-Frame-Options": "DENY",
+        "X-Content-Type-Options": "nosniff",
+      },
+    },
+  );
+}

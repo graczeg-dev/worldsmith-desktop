@@ -1,0 +1,14 @@
+CREATE TABLE IF NOT EXISTS accounts(
+ id TEXT PRIMARY KEY, joined INTEGER NOT NULL, trial_end INTEGER NOT NULL,
+ blocked INTEGER NOT NULL DEFAULT 0 CHECK(blocked IN(0,1)),
+ CHECK(trial_end>=joined));
+CREATE TABLE IF NOT EXISTS grants(
+ hash TEXT PRIMARY KEY, owner TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+ expires INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS devices(
+ hash TEXT PRIMARY KEY, owner TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+ device TEXT NOT NULL, seen INTEGER NOT NULL, expires INTEGER NOT NULL,
+ UNIQUE(owner,device));
+CREATE INDEX IF NOT EXISTS devices_exp ON devices(expires);
+CREATE INDEX IF NOT EXISTS grant_exp ON grants(expires);
+CREATE INDEX IF NOT EXISTS grant_owner ON grants(owner);

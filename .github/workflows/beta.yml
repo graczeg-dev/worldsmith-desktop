@@ -1,0 +1,113 @@
+name: Lumnos beta
+on:
+  pull_request:
+    paths: ["beta/**", "apps/**", ".github/workflows/beta.yml"]
+  push:
+    branches: [main]
+    paths: ["beta/**", ".github/workflows/beta.yml"]
+  workflow_dispatch:
+    inputs:
+      target:
+        type: choice
+        options: [staging, production, signed-draft]
+        required: true
+      version:
+        description: New higher x.y.z for both apps (signed draft only)
+        type: string
+      notes:
+        description: Release notes for both apps
+        type: string
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: cd beta && npm ci && node --test tests/*.test.mjs && npx wrangler deploy --dry-run --env="" --outdir ../bundle && node tests/d1.integration.mjs
+  backend:
+    needs: test
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.target == 'staging' || inputs.target == 'production')
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.target || 'staging' }}
+    concurrency: beta-worker-${{ inputs.target || 'staging' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: cd beta && npm ci
+      - working-directory: beta
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          TARGET: ${{ inputs.target || 'staging' }}
+        run: |
+          set -euo pipefail
+          ENV=""
+          if [ "$TARGET" = production ]; then ENV=production; fi
+          npx wrangler d1 migrations apply "lumnos-games-$TARGET" --remote --env="$ENV"
+          npx wrangler deploy --env="$ENV"
+  signed:
+    needs: test
+    if: github.ref == 'refs/heads/main' && inputs.target == 'signed-draft'
+    environment: mac-release
+    permissions: { contents: write }
+    runs-on: macos-15
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - name: Build from the existing application archives
+        env:
+          VERSION: ${{ inputs.version }}
+          ORIGIN: ${{ vars.ORIGIN }}
+          LICENSE_PUBLIC: ${{ vars.LICENSE_PUBLIC }}
+          SIGNED_RELEASE: "yes"
+        run: |
+          set -euo pipefail
+          mkdir app
+          cat apps/engines.tar.xz.* | tar xJf - -C app
+          cat apps/app.tar.xz.* | tar xJf - -C app
+          cd beta && npm ci && cd ..
+          node beta/scripts/apply.mjs app
+          cd app
+          node -e 'const fs=require("fs"),p=require("./package.json"),v=process.env.VERSION;if(!/^\d+\.\d+\.\d+$/.test(v)||[p.version,p.lite].some(x=>v.localeCompare(x,"en",{numeric:true})<=0))throw Error("Increase version");p.lite=p.version=v;fs.writeFileSync("package.json",JSON.stringify(p))'
+          npm ci
+          node tools/package.mjs --lite
+          node tools/package.mjs
+      - name: Sign, notarize, staple, and build update feeds
+        env:
+          CERT: ${{ secrets.APPLE_CERT_BASE64 }}
+          PASS: ${{ secrets.APPLE_CERT_PASSWORD }}
+          APPLE_IDENTITY: ${{ vars.APPLE_IDENTITY }}
+          KEY: ${{ secrets.APPLE_API_KEY_BASE64 }}
+          APPLE_KEY_ID: ${{ vars.APPLE_KEY_ID }}
+          APPLE_ISSUER: ${{ vars.APPLE_ISSUER }}
+          NOTES: ${{ inputs.notes }}
+          RELEASE_TAG: beta-${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          umask 077
+          CHAIN="$RUNNER_TEMP/build.keychain-db"
+          PASSWORD=$(openssl rand -hex 32)
+          export APPLE_API_KEY="$RUNNER_TEMP/AuthKey_$APPLE_KEY_ID.p8"
+          trap 'security delete-keychain "$CHAIN" || true; rm -f "$RUNNER_TEMP/dev.p12" "$APPLE_API_KEY"' EXIT
+          printf %s "$CERT" | base64 -D > "$RUNNER_TEMP/dev.p12"
+          printf %s "$KEY" | base64 -D > "$APPLE_API_KEY"
+          security create-keychain -p "$PASSWORD" "$CHAIN"
+          security set-keychain-settings -lut 7200 "$CHAIN"
+          security unlock-keychain -p "$PASSWORD" "$CHAIN"
+          security import "$RUNNER_TEMP/dev.p12" -k "$CHAIN" -P "$PASS" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$PASSWORD" "$CHAIN" >/dev/null
+          security list-keychains -d user -s "$CHAIN" login.keychain-db
+          unset CERT PASS KEY PASSWORD
+          node beta/scripts/release.mjs
+      - name: Stage only a draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+          NOTES: ${{ inputs.notes }}
+        run: gh release create "beta-$VERSION" --target "$GITHUB_SHA" --draft --title "Lumnos $VERSION" --notes "$NOTES" artifacts/*
