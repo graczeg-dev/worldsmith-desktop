@@ -1,14 +1,16 @@
-# Worldsmith
+# Lumnos Games
 
 A free game studio for the Mac. Describe a game in plain words and it is made on your own computer: rules, models, pictures, sounds. No account, no limits.
 
 Get it from the [latest release](https://github.com/graczeg-dev/worldsmith-desktop/releases/latest):
 
-| | Worldsmith | Worldsmith Lite |
+| | Lumnos Games | Lumnos Games Lite |
 |---|---|---|
 | Memory | 48 GB or more | 16 GB or more |
 | Free space | 89 GB | 23 GB |
 | System | Apple chip, macOS 26 | Apple chip, macOS 26 |
+
+The current downloads are labeled Worldsmith and Worldsmith Lite.
 
 ## Opening it the first time
 
