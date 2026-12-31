@@ -195,7 +195,7 @@ function show() {
     height: 660,
     resizable: false,
     title: "Lumnos Games",
-    backgroundColor: "#111217",
+    backgroundColor: "#ffffff",
     webPreferences: {
       preload: path.join(dir, "access.cjs"),
       sandbox: true,
