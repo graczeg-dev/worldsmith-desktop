@@ -14,6 +14,36 @@ export function enrollment(e, usa) {
 export const controls = `
 <style>
 select,textarea{background:#101115;border:1px solid #ffffff30;border-radius:10px;color:white;padding:12px;font:inherit;width:100%}textarea{resize:vertical;min-height:96px}#enroll label{display:block;margin:14px 0}#enroll input:not([type=checkbox]){width:100%;display:block}#enroll input[type=checkbox]{accent-color:#ffda99}#enroll a{text-decoration:underline;color:#ffda99}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));gap:0 16px}#queue p,#files p{white-space:pre-wrap;overflow-wrap:anywhere}#queue select{width:auto;max-width:100%}#email{overflow-wrap:anywhere}#files:empty{display:none}#queue .line{border-top:1px solid #ffffff33;margin-top:14px}#queue textarea{min-height:60px}#queue .actions{margin:10px 0}
+:root{color-scheme:light;--blue:#214fe4;--border:#dce2ed;--ink:#101524;--muted:#586578}
+body{background:#fff;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;max-width:1180px}
+nav{border-color:var(--border);padding:19px 0}nav a:last-child,#enroll a:not(.cta),summary,a:hover{color:var(--blue)}
+section,details,dialog,#hero,#pair,#queue{color:var(--ink);background:white;border:1px solid var(--border);box-shadow:0 8px 28px #1e376706}
+#hero,#pair{background:linear-gradient(110deg,#f2f6ff,#fff)}
+p,small,#notice,#intro p,#email{color:var(--muted)}#matches{color:var(--blue)}#error{color:#a31d3d}
+button,input,.cta,select,textarea{border:1px solid #d5ddeb;color:var(--ink);background:#fff;font:500 16px/1.4 system-ui;font-family:inherit;border-radius:12px;padding:12px 16px}
+button,.cta{cursor:pointer;font-weight:600;display:inline-flex;align-items:center;justify-content:center}
+input,select,textarea{font-size:16px;font-weight:400;min-width:0;max-width:100%}
+.primary,.cta,#menu button[aria-selected=true]{background:var(--blue);border-color:var(--blue);color:white}
+button:hover,.cta:hover{color:#173dab;background:#ecf2ff;filter:none}.primary:hover,.cta:hover{background:#143ebd;color:white}
+.line,#queue .line{border-color:var(--border)}#hero .cta+.cta{background:white;color:var(--blue);border-color:#c3d3fb}
+#intro{padding:46px 0 16px}#intro h1{font-size:38px}#auth{min-width:0}#auth .cl-cardBox{max-width:100%}
+#enroll{margin:16px auto 0;max-width:586px;border-radius:26px;padding:clamp(22px,4vw,42px);box-shadow:0 18px 66px #2548770e}
+.guided #account>:not(#enroll,.preview),.guided #menu{display:none}
+.preview{margin:32px auto 0;text-align:center;max-width:580px;color:#50607a;font-size:14px;text-wrap:balance}
+#enroll h1{font-size:clamp(29px,4vw,38px);letter-spacing:-.045em;outline:0}
+#enroll small{font-weight:600;font-size:14px;color:#3c4e6c}
+.symbol{display:grid;place-items:center;width:48px;height:48px;background:#edf3ff;border-radius:15px;color:var(--blue);margin-bottom:4px}
+.symbol svg{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8;width:26px}
+.meter{display:flex;gap:7px;margin:18px 0 26px}.meter i{flex:1;height:4px;background:#e7edf6;border-radius:4px}.meter i.on{background:var(--blue)}
+#enroll .pane{display:grid;gap:16px;margin-top:24px}#enroll label{margin:0;display:grid;gap:6px;font-size:14px;font-weight:600;min-width:0}
+#enroll .fields{grid-template-columns:1fr 1fr}#enroll label.check{display:flex;gap:10px;align-items:flex-start;font-weight:450}
+#enroll input[type=checkbox]{width:18px;height:18px;flex:none;accent-color:var(--blue);margin:2px 0}
+#enroll input:read-only:not([type=checkbox]),#enroll select:disabled{background:#f6f8fb;color:#566478;opacity:1}
+.steps{margin-top:28px;gap:10px}.steps .primary{min-width:48%}.steps button{font-size:16px}.steps button:first-child{border:0;color:#495977;padding-left:6px}
+dl{display:grid;grid-template-columns:2fr 3fr;font-size:14px;gap:12px 16px;margin:0;padding:18px;background:#f6f8fc;border-radius:14px}
+dt{color:var(--muted)}dd{margin:0;font-weight:550;overflow-wrap:anywhere}
+:focus-visible{outline:3px solid #8daffe;outline-offset:3px}
+@media(max-width:560px){#enroll .fields{grid-template-columns:1fr}#enroll{padding:18px;border-radius:20px}nav{padding:14px 0}.preview{margin-top:20px}#enroll small{font-size:12px}.steps button{font-size:14px}.meter{margin:10px 0 22px}#enroll .pane{gap:12px;margin-top:16px}#enroll dl{padding:12px;gap:8px}#enroll .symbol{width:38px;height:38px}#intro h1{font-size:30px}}
 </style><section id="enroll" hidden></section>`;
 export const client = String.raw`
 const params=new URLSearchParams(location.search)
@@ -28,32 +58,95 @@ function select(options,label){
 }
 const countryOptions=()=>optionsFor(config.countries.filter(x=>x!=='US'),x=>countryNames.of(x)).sort((a,b)=>a.text.localeCompare(b.text))
 function formFor(access){
- const wait=intent==='waitlist',box=el('#enroll')
+ const wait=intent==='waitlist',box=el('#enroll'),preview=!config.open
  if(!intent||intent==='support'||(access&&(wait?access.waiting:access.application)))return
- box.hidden=false;box.replaceChildren(node('h2',wait?'International waitlist':'Apply for beta access'))
- box.append(node('p',wait?'For people outside the United States. We’ll use your verified email for availability updates.':'100 places · US residents aged 18 or older. Your 30 days of Pro start when you activate your first Mac.'))
- if(!config.open)box.append(node('p','Preview only. Enrollment is closed. No application or waitlist data will be submitted.'))
- if(config.open&&!access){box.append(node('p','Sign in or create an account to verify your email first.'));return}
- const f=node('form',''),grid=node('div','','fields');f.append(grid)
- const add=(parent,label,key,input,required=true)=>{
- const l=node('label','');input.name=key;input.required=required
- if(input.type==='checkbox')l.append(input,' '+label);else l.append(label,input)
- parent.append(l);return input}
- if(!wait)add(grid,'Full name','name',node('input','')).maxLength=120
- const email=add(grid,'Verified email','email',node('input',''));email.readOnly=true;email.value=access?Clerk.user.primaryEmailAddress.emailAddress:'Verified at sign-in'
- const c=add(grid,'Country','country',select(wait?countryOptions():[new Option('United States','US')],'Choose country'));if(!wait)c.value='US'
+ if(!preview&&!access)return
+ el('#intro').hidden=true;el('#auth').hidden=true;box.hidden=false
+ document.body.classList.add('guided')
+ el('nav a:last-child').href='/account'
+ el('nav a:last-child').textContent=access?'Exit to account':'Sign in'
+ const pages=wait?[
+ ['Your country','Choose where you live so we can let you know when Lumnos arrives.'],
+ ['Check your details','We’ll only send product news if you opt in.']
+ ]:[
+ ['About you','The beta is for US residents aged 18 or older.'],
+ ['Your Mac','Open the Apple menu and choose About This Mac to find these details.'],
+ ['Your game idea','A sentence or two is enough. No experience needed.'],
+ ['Review your application','Check your details before sending. Use Back to make changes.']
+ ]
+ const symbols=[
+ 'M5 20v-1a7 5 0 0 1 14 0v1M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0',
+ 'M4 16V6Q4 4 6 4H18Q20 4 20 6V16M2 17H22L20 20H4Z',
+ 'M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9Z',
+ 'M4 12L9 17L20 6',
+ 'M2 12H22M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12M12 2Q3 12 12 22Q21 12 12 2']
+ const drawings=i=>{const img=document.createElementNS('http://www.w3.org/2000/svg','svg'),path=document.createElementNS(img.namespaceURI,'path')
+ img.setAttribute('viewBox','0 0 24 24');img.setAttribute('aria-hidden','true');path.setAttribute('d',symbols[i]);img.append(path);return img}
+ const f=node('form',''),head=node('div','','row'),icon=node('div','','symbol'),count=node('small',''),progress=node('div','','meter')
+ const title=node('h1',''),hint=node('p',''),controls=node('div','','row steps'),back=node('button','Back'),next=node('button','','primary')
+ title.tabIndex=-1;title.setAttribute('aria-live','polite');back.type='button';f.noValidate=true
+ head.append(icon,count);controls.append(back,next)
+ box.replaceChildren(head,progress,title,hint,f)
+ if(preview)box.before(node('div','Preview only · Sample answers stay on this page. Nothing is submitted.','preview'))
+ const panes=pages.map(()=>{const p=node('div','','pane');f.append(p);progress.append(node('i',''));return p})
+ const last=panes.length-1,review=node('dl',''),labels={}
+ const add=(i,label,key,input,required=true)=>{
+ const l=node('label','');labels[key]=label;input.name=key;input.required=required
+ if(input.type==='checkbox'){l.className='check';l.append(input,node('span',label))}
+ else l.append(label,input)
+ panes[i].append(l);return input}
+ const input=(i,label,key,placeholder)=>{const x=add(i,label,key,node('input',''));x.placeholder=placeholder;x.maxLength=120;return x}
+ f.autocomplete=preview?'off':'on'
+ if(!wait)input(0,'Full name','name','Your first and last name')
+ const email=input(0,'Email','email','');email.readOnly=true;email.value=preview?'alex@example.com':Clerk.user.primaryEmailAddress.emailAddress
+ const country=add(0,'Country','country',select(wait?countryOptions():[new Option('United States','US')],'Choose country'))
  if(!wait){
- for(const [key,label] of Object.entries({state:'State',model:'Mac model',processor:'Apple chip family',ram:'Memory (GB)',macOS:'macOS version',experience:'Game development experience'}))add(grid,label,key,select(optionsFor(config.fields[key]),'Choose one'))
- for(const [key,label] of [['reason','Why do you want to try Lumnos?'],['project','What would you like to make?']])add(f,label,key,node('textarea','')).maxLength=600
+ country.value='US';country.disabled=true
+ add(0,'State','state',select(optionsFor(config.fields.state),'Choose state'))
+ panes[1].classList.add('fields')
+ for(const [key,label] of Object.entries({model:'Mac model',processor:'Chip',ram:'Memory (GB)',macOS:'macOS version',experience:'Game development experience'}))add(key==='experience'?2:1,label,key,select(optionsFor(config.fields[key]),'Choose one'))
+ for(const [key,label,placeholder] of [['project','What would you like to make?','A puzzle game set in a lighthouse…'],['reason','Why try Lumnos?','I’d like to learn how to…']]){
+ const x=add(2,label,key,node('textarea',''));x.placeholder=placeholder;x.maxLength=600;x.rows=2}
  }
- for(const [key,label] of wait?[['marketing','Also send me product news (optional)']]:[['age','I am 18 or older.'],['resident','I live in the United States.'],['accept','I accept the beta agreement and acknowledge the privacy notice.']]){
- const check=node('input','');check.type='checkbox';add(f,label,key,check,!wait)}
- if(config.open)for(const [url,title] of [[config.privacy,'Privacy notice'],[config.agreement,'Beta agreement']]){const link=node('a',title);link.href=url;link.target='_blank';link.rel='noopener';f.append(link,' ')}
- const submit=node('button',wait?'Join waitlist':'Submit application','primary');f.append(submit);box.append(f)
- if(!config.open)for(const x of f.elements)x.disabled=true
- f.onsubmit=async ev=>{ev.preventDefault();if(!config.open||!access)return
- const data=Object.fromEntries(new FormData(f));for(const x of f.querySelectorAll('[type=checkbox]'))data[x.name]=x.checked
- submit.disabled=true;try{await api(wait?'/waitlist':'/apply',{...data,version:config.version});location.replace('/account')}finally{submit.disabled=false}}
+ panes[last].append(review)
+ if(!preview)for(const [url,label] of [[config.privacy,'Privacy notice'],[config.agreement,'Beta agreement']]){if(wait&&url===config.agreement)continue;const a=node('a',label);a.href=url;a.target='_blank';a.rel='noopener';panes[last].append(a,' ')}
+ for(const [key,label] of wait?[['marketing','Send me occasional product news, too (optional).']]:[['age','I’m 18 or older.'],['resident','I live in the United States.'],['accept','I accept the beta agreement and acknowledge the privacy notice.']]){
+ const x=node('input','');x.type='checkbox';add(last,label,key,x,!wait&&!preview);if(preview&&!wait)x.disabled=true}
+ if(preview){const demo=wait?{country:'CA'}:{name:'Alex Chen',state:'CA',model:'MacBook Air',processor:'M4',ram:'24',macOS:'26',experience:'First game',project:'A fox delivers letters between floating islands.',reason:'I want to turn my sketches into a game.'}
+ for(const [k,v] of Object.entries(demo))f.elements.namedItem(k).value=v}
+ f.append(controls)
+ let step=0
+ function show(i){
+ step=i;const final=i===last
+ panes.forEach((x,j)=>{x.hidden=i!==j;progress.children[j].classList.toggle('on',j<=i)})
+ icon.replaceChildren(drawings(final?3:wait?4:i))
+ count.textContent=(wait?'International waitlist':'US beta')+'  /  Step '+(i+1)+' of '+pages.length
+ title.textContent=pages[i][0];hint.textContent=final&&preview?'This is a sample review. Enrollment is closed.':pages[i][1]
+ back.textContent=i?'← Back':'Exit';next.textContent=final?(preview?'Finish preview':wait?'Join waitlist':'Submit application'):'Continue →'
+ if(final){review.replaceChildren();for(const x of f.elements){if(!x.name||x.type==='checkbox')continue
+ review.append(node('dt',labels[x.name]),node('dd',x.tagName==='SELECT'?x.selectedOptions[0].textContent:x.value.trim()))}}
+ title.focus({preventScroll:true});window.scrollTo(0,0)
+ }
+ const exit=()=>{sessionStorage.removeItem('intent');location.assign(access?'/account':'https://lumnos-games.pages.dev/')}
+ back.onclick=()=>step?show(step-1):exit()
+ f.onsubmit=async ev=>{ev.preventDefault()
+ for(const x of panes[step].querySelectorAll('select,input,textarea')){
+ if(x.required&&x.type!=='checkbox'){x.setCustomValidity(x.value.trim()?'':'Please complete this field.');x.oninput=()=>x.setCustomValidity('')}
+ if(!x.reportValidity())return}
+ if(step<last){show(step+1);return}
+ if(!preview){
+ const data=Object.fromEntries(new FormData(f));data.country=country.value
+ for(const x of f.querySelectorAll('[type=checkbox]'))data[x.name]=x.checked
+ next.disabled=back.disabled=true
+ try{await api(wait?'/waitlist':'/apply',{...data,version:config.version})}catch{el('#error').scrollIntoView();return}finally{next.disabled=back.disabled=false}
+ }
+ sessionStorage.removeItem('intent');const done=node('a',preview?'Back to Lumnos':'View my account','cta')
+ done.href=preview?'https://lumnos-games.pages.dev/':'/account'
+ title.textContent=preview?'Preview complete':wait?'You’re on the waitlist':'Application received'
+ hint.textContent=preview?'Enrollment is closed. No details were saved.':wait?'Manage your email preferences from your account.':'Your application is pending review. Check your account for updates.'
+ box.replaceChildren(icon,title,hint,done);title.focus();window.scrollTo(0,0)
+ }
+ show(0)
 }
 function showFiles(access){
  const box=el('#files'),a=access.application
