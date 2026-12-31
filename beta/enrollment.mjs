@@ -57,7 +57,7 @@ function select(options,label){
  const s=node('select','');s.setAttribute('aria-label',label);s.append(new Option(label,''),...options);return s
 }
 const countryOptions=()=>optionsFor(config.countries.filter(x=>x!=='US'),x=>countryNames.of(x)).sort((a,b)=>a.text.localeCompare(b.text))
-function formFor(access){
+function formFor(access,draft={}){
  const wait=intent==='waitlist',box=el('#enroll'),preview=!config.open
  if(!intent||intent==='support'||(access&&(wait?access.waiting:access.application)))return
  if(!preview&&!access)return
@@ -87,7 +87,7 @@ function formFor(access){
  title.tabIndex=-1;title.setAttribute('aria-live','polite');back.type='button';f.noValidate=true
  head.append(icon,count);controls.append(back,next)
  box.replaceChildren(head,progress,title,hint,f)
- if(preview)box.before(node('div','Preview only · Sample answers stay on this page. Nothing is submitted.','preview'))
+ if(preview&&!el('.preview'))box.before(node('div','Preview only · Sample answers stay on this page. Nothing is submitted.','preview'))
  const panes=pages.map(()=>{const p=node('div','','pane');f.append(p);progress.append(node('i',''));return p})
  const last=panes.length-1,review=node('dl',''),labels={}
  const add=(i,label,key,input,required=true)=>{
@@ -98,13 +98,46 @@ function formFor(access){
  const input=(i,label,key,placeholder)=>{const x=add(i,label,key,node('input',''));x.placeholder=placeholder;x.maxLength=120;return x}
  f.autocomplete=preview?'off':'on'
  if(!wait)input(0,'Full name','name','Your first and last name')
- const email=input(0,'Email','email','');email.readOnly=true;email.value=preview?'alex@example.com':Clerk.user.primaryEmailAddress.emailAddress
- const country=add(0,'Country','country',select(wait?countryOptions():[new Option('United States','US')],'Choose country'))
+ const email=input(0,'Email','email','you@example.com');email.type='email'
+ if(preview)email.value=draft.email??'alex@example.com'
+ else {email.value=Clerk.user.primaryEmailAddress.emailAddress;email.readOnly=true;panes[0].append(node('small','Verified sign-in email. Sign out to use another account.'))}
+ const country=input(0,'Country','country','Type or choose a country')
+ const choices=node('datalist','');choices.id='regions';country.setAttribute('list',choices.id)
+ const regions=countryOptions();if(config.usa||preview)regions.unshift(new Option('United States','US'))
+ for(const opt of regions)choices.append(new Option('',opt.text))
+ panes[0].append(choices)
+ country.value=draft.country??(wait?'':'United States')
+ const region=()=>regions.find(o=>[o.text.toLowerCase(),o.value.toLowerCase()].includes(country.value.trim().toLowerCase()))
+ country.oninput=()=>country.setCustomValidity('')
+ country.onchange=()=>{
+ const opt=region();if(!opt)return
+ country.value=opt.text
+ const path=opt.value==='US'?'apply':'waitlist'
+ if(path===intent)return
+ if(access&&(path==='apply'?access.application:access.waiting)){location.assign('/account');return}
+ intent=path
+ formFor(access,{email:email.value,country:country.value,name:f.elements.namedItem('name')?.value??draft.name})
+ }
  if(!wait){
- country.value='US';country.disabled=true
  add(0,'State','state',select(optionsFor(config.fields.state),'Choose state'))
  panes[1].classList.add('fields')
  for(const [key,label] of Object.entries({model:'Mac model',processor:'Chip',ram:'Memory (GB)',macOS:'macOS version',experience:'Game development experience'}))add(key==='experience'?2:1,label,key,select(optionsFor(config.fields[key]),'Choose one'))
+ const examples=node('div',''),tabs=node('div','','row'),player=node('video','')
+ player.controls=true;player.muted=true;player.playsInline=true;player.loop=true;player.preload='none'
+ player.style.cssText='display:block;width:100%;aspect-ratio:16/9;background:#101828;border-radius:14px;margin:10px 0'
+ tabs.style.cssText='display:flex;gap:6px;flex-wrap:wrap'
+ examples.append(node('strong','Watch game examples'),player,tabs);panes[2].append(examples)
+ for(const [id,name] of [['wolves','Iron Aurora'],['fox','Scarved Fox Sky'],['race','Neon Drift']]){
+ const b=node('button',name);b.type='button';b.style.cssText='font-size:13px;padding:8px 10px;min-height:36px'
+ tabs.append(b)
+ const choose=play=>{
+ for(const t of tabs.children){t.classList.toggle('primary',t===b);t.setAttribute('aria-pressed',String(t===b))}
+ const base='https://lumnos-games.pages.dev/img/'+id
+ player.poster=base+'.webp';player.src=base+'.mp4';player.setAttribute('aria-label',name+' gameplay')
+ if(play)player.play().catch(()=>{})
+ }
+ b.onclick=()=>choose(true);if(id==='wolves')choose(false)
+ }
  for(const [key,label,placeholder] of [['project','What would you like to make?','A puzzle game set in a lighthouse…'],['reason','Why try Lumnos?','I’d like to learn how to…']]){
  const x=add(2,label,key,node('textarea',''));x.placeholder=placeholder;x.maxLength=600;x.rows=2}
  }
@@ -112,11 +145,14 @@ function formFor(access){
  if(!preview)for(const [url,label] of [[config.privacy,'Privacy notice'],[config.agreement,'Beta agreement']]){if(wait&&url===config.agreement)continue;const a=node('a',label);a.href=url;a.target='_blank';a.rel='noopener';panes[last].append(a,' ')}
  for(const [key,label] of wait?[['marketing','Send me occasional product news, too (optional).']]:[['age','I’m 18 or older.'],['resident','I live in the United States.'],['accept','I accept the beta agreement and acknowledge the privacy notice.']]){
  const x=node('input','');x.type='checkbox';add(last,label,key,x,!wait&&!preview);if(preview&&!wait)x.disabled=true}
- if(preview){const demo=wait?{country:'CA'}:{name:'Alex Chen',state:'CA',model:'MacBook Air',processor:'M4',ram:'24',macOS:'26',experience:'First game',project:'A fox delivers letters between floating islands.',reason:'I want to turn my sketches into a game.'}
+ if(preview){const demo=wait?{}:{name:draft.name??'Alex Chen',state:'CA',model:'MacBook Air',processor:'M4',ram:'24',macOS:'26',experience:'First game',project:'A fox delivers letters between floating islands.',reason:'I want to turn my sketches into a game.'}
  for(const [k,v] of Object.entries(demo))f.elements.namedItem(k).value=v}
+ if(wait&&preview&&!draft.country)country.value='Canada'
  f.append(controls)
  let step=0
  function show(i){
+ const video=f.querySelector('video')
+ if(video){if(i===2&&!matchMedia('(prefers-reduced-motion: reduce)').matches)video.play().catch(()=>{});else video.pause()}
  step=i;const final=i===last
  panes.forEach((x,j)=>{x.hidden=i!==j;progress.children[j].classList.toggle('on',j<=i)})
  icon.replaceChildren(drawings(final?3:wait?4:i))
@@ -130,12 +166,16 @@ function formFor(access){
  const exit=()=>{sessionStorage.removeItem('intent');location.assign(access?'/account':'https://lumnos-games.pages.dev/')}
  back.onclick=()=>step?show(step-1):exit()
  f.onsubmit=async ev=>{ev.preventDefault()
+ if(step===0){
+ if(!region()){country.setCustomValidity('Choose a country from the list.');country.reportValidity();return}
+ country.onchange();if(!f.isConnected)return
+ }
  for(const x of panes[step].querySelectorAll('select,input,textarea')){
  if(x.required&&x.type!=='checkbox'){x.setCustomValidity(x.value.trim()?'':'Please complete this field.');x.oninput=()=>x.setCustomValidity('')}
  if(!x.reportValidity())return}
  if(step<last){show(step+1);return}
  if(!preview){
- const data=Object.fromEntries(new FormData(f));data.country=country.value
+ const data=Object.fromEntries(new FormData(f));data.country=region().value
  for(const x of f.querySelectorAll('[type=checkbox]'))data[x.name]=x.checked
  next.disabled=back.disabled=true
  try{await api(wait?'/waitlist':'/apply',{...data,version:config.version})}catch{el('#error').scrollIntoView();return}finally{next.disabled=back.disabled=false}
