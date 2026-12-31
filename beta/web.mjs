@@ -23,19 +23,32 @@ export function page(e,usa) {
 #switch a{flex:1;text-align:center;padding:10px 0;color:#526078;font-size:15px;font-weight:600;border-radius:11px}
 #switch a[aria-current]{background:white;color:#214fe4;box-shadow:0 1px 4px #1423441a}
 @media(max-width:460px){#auth .cl-card{padding:18px!important}#intro{padding:24px 0 8px!important}}
+#user{position:relative}#avatar{width:44px;height:44px;padding:0;border-radius:50%;background:#eff4ff;color:#214fe4;border:1px solid #dce6ff}
+#user #menu{position:absolute;z-index:9;top:52px;right:0;margin:0;width:min(280px,89vw);padding:10px;border:1px solid #dee5ef;border-radius:20px;box-shadow:0 15px 55px #15285b20;background:white}
+#menu small,#menu button{display:block;width:100%;text-align:left;padding:10px 12px;overflow-wrap:anywhere;border:0;font-size:15px}
+#menu #email{padding-bottom:0;color:#111827}#menu #remaining{color:#214fe4;padding-top:2px;margin-bottom:6px}#menu #out{color:#af2638}
+#files{margin:clamp(38px,8vw,100px) auto 0;max-width:660px;text-align:center;border:none;padding:0;box-shadow:none}
+#files h1{font-size:clamp(36px,5vw,54px);letter-spacing:-.055em;margin:0 0 10px}
+#files #notice{margin:0 auto 30px;max-width:390px;line-height:1.55}
+#files article{display:flex;gap:16px;align-items:center;padding:22px;border-radius:22px;border:1px solid #e1e7f0;margin:16px 0;text-align:left;box-shadow:0 8px 30px #18306908}
+#files img{width:64px;height:64px;border-radius:15px}#files strong{font-size:20px;display:block}#files small{display:block;font-size:14px;margin-top:4px}
+#files article button{margin-left:auto}#files .empty{background:#f6f8fc;padding:36px 18px;border-radius:24px}#files .empty img{margin:0 4px 12px}
+#return{margin:24px 0 0}#user [hidden],#account [hidden],#return[hidden]{display:none!important}
+@media(max-width:580px){#files article{flex-wrap:wrap;padding:16px;gap:12px}#files article button{width:100%}#files img{width:50px;height:50px}#files strong{font-size:17px}#files small{font-size:13px}}
 </style>
-<nav><a href="https://lumnos-games.pages.dev/"><svg width="36" height="36" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path fill="#2255ed" d="M4 11 15 3v23l-11 10Z"/><path fill="#1430ae" d="M4 36 15 26h23l-9 10Z"/><path fill="#4c83ff" d="M28 1c1.5 7 3 9 11 11-8 2-9.5 4-11 11-2-7-4-9-11-11C24 10 26 8 28 1Z"/></svg>Lumnos Games</a><a href="https://lumnos-games.pages.dev/#editions">Beta &amp; setup</a></nav>
+<nav><a href="https://lumnos-games.pages.dev/"><svg width="36" height="36" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path fill="#2255ed" d="M4 11 15 3v23l-11 10Z"/><path fill="#1430ae" d="M4 36 15 26h23l-9 10Z"/><path fill="#4c83ff" d="M28 1c1.5 7 3 9 11 11-8 2-9.5 4-11 11-2-7-4-9-11-11C24 10 26 8 28 1Z"/></svg>Lumnos Games</a><a href="https://lumnos-games.pages.dev/#editions">Beta &amp; setup</a><div id="user" hidden><button id="avatar" aria-expanded="false" aria-controls="menu" aria-label="Profile menu"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 7 0 0 1 16 0"/></svg></button>
+<div id="menu" hidden><small id="email"></small><small id="remaining"></small><button id="home">Downloads</button><button id="profile">Edit profile</button><button id="settings">Account settings</button><button id="support">Support</button><button hidden id="manage">Admin</button><button id="out">Sign out</button></div></div></nav>
 <div id="intro"><h1>Your account</h1><p>Connecting…</p></div>
 <p id="error" role="alert"></p><div id="switch" hidden><a href="/?login=1">Sign in</a><a href="/?signup=1">Create account</a></div><div id="auth"></div>
-${controls}<main hidden>
-<div id="menu" class="actions"><button id="home" aria-selected="true">Account</button><button hidden id="manage">Admin</button><button id="out" style="margin-left:auto">Sign out</button></div>
+${controls}<main hidden><button id="return" hidden>← Downloads</button>
 <div id="account">
 <section hidden id="pair"><h2>Connect this Mac?</h2><p>Only approve if you started sign-in in the Mac app and the code matches.</p><div id="matches"></div><p class="actions"><button class="primary" id="approve">Connect Mac</button><button id="cancel">Cancel</button></p></section>
-<section id="hero"><small id="email"></small><h1 id="remaining"></h1><p id="until"></p><div class="actions"><a class="cta" href="/account?view=apply">Apply for beta</a><a class="cta" href="/account?view=waitlist">International waitlist</a><button id="profile">Edit profile</button></div><p id="notice">Free on Apple silicon · macOS 26+ · 16 GB memory. The public Lite download works without sign-in. Only beta builds can connect.</p></section>
-<section id="files"></section><section id="connect"><h2>Your Macs</h2><p>In the beta app, choose Lumnos → Account &amp; trial, then sign in. Approve the matching code here.</p><div id="devices"></div><small>Offline access may last up to seven days after disconnection.</small>
+<section id="files"><h1>Downloads</h1><p id="notice"></p></section>
+<section id="hero" hidden><h2>Account settings</h2><p id="until"></p></section>
+<section id="connect"><h2>Your Macs</h2><p>In the beta app, choose Lumnos → Account &amp; trial, then sign in. Approve the matching code here.</p><div id="devices"></div><small>Offline access may last up to seven days after disconnection.</small>
 <details><summary>Connect with a manual code</summary><p>Use this if your browser doesn’t open automatically. Paste only into your Mac app within three minutes.</p><button id="issue">Get code</button><input id="manual" readonly hidden aria-label="Sign-in code"><button id="copy" hidden>Copy code</button></details></section>
 <section id="help"><h2>Contact Lumnos</h2><form id="report"><p><select aria-label="Topic" name="kind"><option value="Bug">Report a bug</option><option value="Feedback">Submit feedback</option><option value="Support">Contact support</option></select></p><textarea name="message" required maxlength="1200" aria-label="Message" placeholder="Describe the issue. Leave out passwords and codes."></textarea><button>Send</button><p id="receipt" role="status"></p></form></section>
-<details><summary>Account settings</summary><p>Deleting your account removes device access. Projects stay on your Mac.</p><button id="del">Delete account</button></details></div>
+<details id="remove"><summary>Delete account</summary><p>Deleting your account removes device access. Projects stay on your Mac.</p><button id="del">Delete account</button></details></div>
 <div id="admin" hidden><h1>Beta access</h1><section id="queue"></section><p id="stats"></p><form id="search" class="actions"><input type="search" id="query" aria-label="Find a member" placeholder="Search email or name"><button class="primary">Search</button></form><section><div class="row"><h2>Members</h2><button id="reload">Refresh</button></div><div id="adminRows"></div><div class="row"><button id="prev">← Previous</button><button id="next">Next →</button></div></section><p>Pausing Pro signs out all Macs. Offline licenses can remain valid for up to seven days. Lite stays free.</p></div>
 </main><dialog><h2 id="question"></h2><p id="detail"></p><form method="dialog" class="actions"><button value="cancel">Cancel</button><button value="ok" class="primary">Confirm</button></form></dialog>
 ${enrollment(e,usa)}<script crossorigin="anonymous" src="${host.origin}/npm/@clerk/ui@1/dist/ui.browser.js"></script>
@@ -75,8 +88,23 @@ async function members(){
   row.append(actions);box.append(row)
  }
 }
-function tab(admin){el('#account').hidden=admin;el('#admin').hidden=!admin;el('#manage').setAttribute('aria-selected',admin);el('#home').setAttribute('aria-selected',!admin);if(admin)members();else devices()}
-el('#home').onclick=()=>tab(false);el('#manage').onclick=()=>tab(true)
+const menu=el('#menu'),avatar=el('#avatar')
+function toggleMenu(open){menu.hidden=!open;avatar.setAttribute('aria-expanded',String(open))}
+avatar.onclick=()=>toggleMenu(menu.hidden)
+document.addEventListener('click',ev=>{if(!avatar.contains(ev.target))toggleMenu(false)})
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!menu.hidden){toggleMenu(false);avatar.focus()}})
+function screen(id){
+ el('#admin').hidden=id!=='admin';el('#account').hidden=id==='admin'
+ for(const key of ['files','hero','help'])el('#'+key).hidden=id!==key
+ el('#connect').hidden=id!=='hero'||!canConnect
+ el('#remove').hidden=id!=='hero'
+ el('#return').hidden=id==='files'
+ if(id==='admin')members()
+ if(id==='hero'&&canConnect)devices()
+ window.scrollTo(0,0)
+}
+let canConnect=false
+for(const [key,id] of Object.entries({home:'files',manage:'admin',settings:'hero',support:'help',return:'files'}))el('#'+key).onclick=()=>screen(id)
 el('#prev').onclick=()=>{offset=Math.max(0,offset-10);members()};el('#next').onclick=()=>{offset+=10;members()}
 el('#reload').onclick=members;el('#search').onsubmit=e=>{e.preventDefault();offset=0;query=el('#query').value;members()}
 const match=location.hash.match(/^#pair=([a-f0-9]{64})$/)
@@ -103,7 +131,7 @@ async function start(){
 
  }
  el('#switch').hidden=false;el('#switch').children[signup?1:0].setAttribute('aria-current','page')
- const options={routing:'hash',forceRedirectUrl:location.origin,signUpForceRedirectUrl:location.origin,signInForceRedirectUrl:location.origin,signUpUrl:location.origin+'/?signup=1',signInUrl:location.origin+'/?login=1',appearance:{variables:{colorPrimary:'#214fe4',colorBackground:'#ffffff',colorText:'#101524',borderRadius:'0.85rem'}}}
+ const options={routing:'hash',forceRedirectUrl:location.origin+'/account',signUpForceRedirectUrl:location.origin+'/account',signInForceRedirectUrl:location.origin+'/account',signUpUrl:location.origin+'/?signup=1',signInUrl:location.origin+'/?login=1',appearance:{variables:{colorPrimary:'#214fe4',colorBackground:'#ffffff',colorText:'#101524',borderRadius:'0.85rem'}}}
  if(signup)Clerk.mountSignUp(el('#auth'),options)
  else Clerk.mountSignIn(el('#auth'),options)
  return}
@@ -111,9 +139,11 @@ async function start(){
  const access=await api('/access')
  el('#manage').hidden=!access.admin;el('main').hidden=false
  dashboard(access)
- if(intent==='support')el('#help').scrollIntoView()
- if(!el('#connect').hidden)pairing()
- await devices()}
+ if(document.body.classList.contains('guided'))return
+ el('nav a:nth-child(2)').hidden=true;el('#user').hidden=false
+ canConnect=!el('#connect').hidden
+ screen(intent==='support'?'help':'files')
+ if(canConnect)pairing()}
 let expiry
 el('#issue').onclick=async()=>{
  const field=el('#manual'),button=el('#issue')
