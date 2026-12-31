@@ -47,8 +47,14 @@ try {
     .split(";")
     .filter((s) => s.trim()))
     await db.prepare(line.trim()).run();
+  for (const sql of fs
+    .readFileSync("migrations/0002.sql", "utf8")
+    .trim()
+    .split("\n"))
+    await db.prepare(sql).run();
   const req = (endpoint, body) =>
     mf.dispatchFetch(origin + endpoint, {
+      cf: { country: "US" },
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify(body),
@@ -60,6 +66,11 @@ try {
   const hash = Buffer.from(
     await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token)),
   ).toString("hex");
+  await db
+    .prepare(
+      "INSERT INTO applications(owner,email,details,status,created,agreement) VALUES('user_fixture','tester@example.com','{}','approved',1,'test')",
+    )
+    .run();
   await db.batch([
     db
       .prepare("INSERT INTO accounts(id,joined,trial_end) VALUES(?,?,?)")
