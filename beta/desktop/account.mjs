@@ -8,7 +8,7 @@ import {
 } from "electron";
 import fs from "node:fs";
 import path from "node:path";
-import { randomUUID } from "node:crypto";
+import { randomUUID, randomBytes, createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { valid, allowed } from "./policy.mjs";
 const dir = path.dirname(fileURLToPath(import.meta.url));
@@ -63,10 +63,60 @@ function publish() {
   if (accountWindow && !accountWindow.isDestroyed())
     accountWindow.webContents.send("account-state", state());
 }
+let pending;
+async function pair() {
+  const secret = randomBytes(32).toString("hex");
+  const challenge = createHash("sha256").update(secret).digest("hex");
+  pending = secret;
+  info = "Approve " + challenge.slice(0, 8).toUpperCase() + " in your browser.";
+  publish();
+  await shell.openExternal(config.origin + "/account#pair=" + challenge);
+  const until = Date.now() + 180000;
+  const poll = async () => {
+    if (pending !== secret || session.token) return;
+    if (Date.now() > until) {
+      pending = null;
+      info = "Sign-in timed out. Try again.";
+      publish();
+      return;
+    }
+    try {
+      const data = await api("exchange", {
+        device: session.device,
+        token: secret,
+      });
+      if (pending !== secret || session.token) return;
+      if (data) {
+        pending = null;
+        const next = { ...data, device: session.device, last: now() };
+        if (
+          !next.token ||
+          !Number.isSafeInteger(next.end) ||
+          (next.license && !valid(next, config))
+        )
+          throw Error();
+        save(next);
+        info = "Connected. You can close this window.";
+        publish();
+        accountWindow?.focus();
+        return;
+      }
+    } catch {
+      if (!pending) {
+        info = "Could not save access. Check your keychain.";
+        publish();
+        return;
+      }
+    }
+    if (pending === secret) setTimeout(poll, 3000).unref();
+  };
+  setTimeout(poll, 2500).unref();
+}
 async function action(name, value) {
   if (name === "state") return state();
   if (name === "browser") {
-    await shell.openExternal(config.origin + "/account");
+    if (session.token) await shell.openExternal(config.origin + "/account");
+    else await pair();
     return state();
   }
   if (name === "check") {
@@ -78,6 +128,7 @@ async function action(name, value) {
     else info = "Finish your current work before restarting.";
     return state();
   }
+  if (name === "logout" || name === "exchange") pending = null;
   if (task) {
     if (name !== "logout") return task;
     await task;
@@ -153,7 +204,10 @@ function show() {
   });
   accountWindow.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
   accountWindow.webContents.on("will-navigate", (e) => e.preventDefault());
-  accountWindow.on("closed", () => (accountWindow = null));
+  accountWindow.on("closed", () => {
+    pending = null;
+    accountWindow = null;
+  });
   accountWindow.loadFile(path.join(dir, "access.html"));
 }
 export function gate(name) {
