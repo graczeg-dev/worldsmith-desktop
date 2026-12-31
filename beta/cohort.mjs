@@ -250,7 +250,9 @@ export async function handle({ path, u, b, e, now, q, req, digest, random }) {
   }
   if (!us(req) || !e.INSTALLERS)
     return error("Private US downloads are not available.", 403);
-  const release = await q(
+  const release = u.admin === true && u.mfa
+    ? await q("SELECT * FROM releases WHERE enabled=1 AND edition=?", b.edition).first()
+    : await q(
     "SELECT r.* FROM releases r JOIN applications a ON a.owner=? LEFT JOIN accounts c ON c.id=a.owner WHERE a.status='approved' AND coalesce(c.blocked,0)=0 AND r.enabled=1 AND r.edition=? AND (r.edition='lite' OR a.plan='pro' OR (a.plan='trial' AND (a.activated IS NULL OR c.trial_end>?)))",
     id,
     b.edition,
