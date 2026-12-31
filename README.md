@@ -1,22 +1,19 @@
-# Lumnos Games
+# Lumnos Games 3D
 
-A free game studio for the Mac. Describe a game in plain words and it is made on your own computer: rules, models, pictures, sounds. No account, no limits.
+A 3D game studio for the Mac. Describe a game in plain words and it is made on your own computer: rules, models, sounds.
 
-Get it from the [latest release](https://github.com/graczeg-dev/worldsmith-desktop/releases/latest):
+**Get it:** open [lumnos-games.pages.dev](https://lumnos-games.pages.dev/) and sign in. The download appears after a short form.
 
-| | Lumnos Games | Lumnos Games Lite |
-|---|---|---|
-| Memory | 48 GB or more | 16 GB or more |
-| Free space | 89 GB | 23 GB |
-| System | Apple chip, macOS 26 | Apple chip, macOS 26 |
+| | |
+|---|---|
+| Mac | Apple chip |
+| System | macOS 26 or newer |
+| Memory | 16 GB, 48 GB for best results |
+| Free space | 17 GB, or 40 GB with 48 GB memory |
 
-The current downloads are labeled Worldsmith and Worldsmith Lite.
+The older apps, Lumnos Games and Lumnos Games Lite (also called Worldsmith and Worldsmith Lite), are no longer offered.
 
 ## What is in this repo
 
-- `website/`: the download page. Every change here goes live by itself.
-- `apps/`: the packed parts both Mac apps are built from. The finished apps are under [Releases](https://github.com/graczeg-dev/worldsmith-desktop/releases).
-
-## Opening it the first time
-
-The app is not registered with Apple yet, so macOS stops it once. Drag it into Applications, open it, close the message, then go to **System Settings → Privacy & Security** and choose **Open Anyway**. After that it opens normally. On its first start it downloads its AI models.
+- `website/`: the landing page. Every change here goes live by itself.
+- `apps/`: packed parts of the older apps.
