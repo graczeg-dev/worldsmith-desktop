@@ -1,24 +1,23 @@
 const el = (s) => document.querySelector(s);
 function render(s) {
-  el("#title").textContent =
-    s.admin
-      ? "Admin · Unlimited Pro"
-      : s.days
-        ? s.days + " days of Pro left"
-        : s.expired
-          ? "Your trial has ended"
-          : s.signed
-            ? "Reconnect to verify access"
-            : "Welcome to Lumnos";
+  el("#title").textContent = s.admin
+    ? "Admin · Unlimited Pro"
+    : s.days
+      ? s.days + " days of Pro left"
+      : s.expired
+        ? "Your trial has ended"
+        : s.signed
+          ? "Reconnect to verify access"
+          : "Welcome to Lumnos";
   el("#intro").textContent =
     (s.signed
       ? "This Mac · " + s.device + ". "
-      : "Sign up for 30 days of Pro. No card required. ") +
+      : "Sign in, then approve this Mac in your browser. ") +
     "Lite stays free. Your existing games stay on this Mac.";
   el("#browser").textContent = s.signed
     ? "Manage account ↗"
     : "Sign in with your browser ↗";
-  el("form").hidden = s.signed;
+  el("details").hidden = s.signed;
   el("#skip").hidden = !s.lite || s.signed;
   el("#refresh").hidden = el("#logout").hidden = !s.signed;
   el("#message").textContent = s.info;
