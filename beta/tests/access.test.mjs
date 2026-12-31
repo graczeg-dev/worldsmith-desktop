@@ -12,13 +12,17 @@ const { publicKey, privateKey } = generateKeyPairSync("ed25519");
 function fixture() {
   const db = new DatabaseSync(":memory:");
   db.exec(fs.readFileSync("migrations/0001.sql", "utf8"));
+  db.exec(fs.readFileSync("migrations/0002.sql", "utf8"));
+  db.exec(
+    "INSERT INTO applications(owner,email,details,status,created,agreement) VALUES('user_A','a@example.com','{}','approved',1,'v1')",
+  );
   const DB = {
     prepare: (s) => ({
       bind: (...v) => {
         let q = db.prepare(s);
         return {
           first: () => q.get(...v),
-          run: () => q.run(...v),
+          run: () => ({ meta: q.run(...v) }),
           all: () => ({ results: q.all(...v) }),
         };
       },
@@ -34,13 +38,17 @@ function fixture() {
   };
   const call = (path, body = {}, time = t, id = "user_A") =>
     route(
-      new Request(origin + "/" + path, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-      }),
+      Object.assign(
+        new Request(origin + "/" + path, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        }),
+        { cf: { country: "US" } },
+      ),
       env,
-      async () => id && { id, joined: t, admin: id === "user_owner" },
+      async () =>
+        id && { id, joined: t, mfa: true, admin: id === "user_owner" },
       time,
     );
   const issue = async (time = t) => ({
@@ -58,14 +66,16 @@ function fixture() {
   return { db, call, issue, login, env };
 }
 const ok = (s, time = t) => valid(s, { origin, publicKey }, time);
-test("trial starts at signup, regardless of device or reinstall", async () => {
-  const { login } = fixture();
-  const a = await login(),
-    b = await login(t + 29 * DAY);
-  assert.equal(a.end, t + 30 * DAY);
+test("trial starts at activation and survives device transfers", async () => {
+  const { login, call } = fixture();
+  const a = await login(t + DAY);
+  await call("logout", a);
+  const b = await login(t + 29 * DAY);
+  assert.equal(a.end, t + 31 * DAY);
   assert.equal(a.end, b.end);
   assert(ok(b, b.end - 1));
   assert(!ok(b, b.end));
+  await call("logout", b);
   assert.equal((await login(b.end)).license, null);
 });
 test("one-time code expires and cannot be replayed", async () => {
@@ -219,4 +229,122 @@ test("owner directory, extensions, pause, resume and revocation are gated", asyn
   assert.ok(ok(b));
   await admin("disconnect");
   assert.equal((await call("refresh", b)).status, 401);
+});
+test("100 approved seats is a database invariant", () => {
+  const { db } = fixture();
+  const add = db.prepare(
+    "INSERT INTO applications(owner,email,details,status,created,agreement) VALUES(?,?,'{}',?,1,'test')",
+  );
+  for (let i = 1; i < 100; i++)
+    add.run("member" + i, "member" + i + "@example.org", "approved");
+  add.run("next", "next@example.org", "pending");
+  assert.throws(
+    () =>
+      db.exec("UPDATE applications SET status='approved' WHERE owner='next'"),
+    /capacity/,
+  );
+  assert.throws(
+    () => add.run("extra", "extra@example.org", "approved"),
+    /capacity/,
+  );
+});
+test("one active Mac per account and US-only activation", async () => {
+  const { login, issue, call, env } = fixture();
+  await login();
+  const data = await issue();
+  const response = await route(
+    new Request(origin + "/exchange", {
+      method: "POST",
+      headers: { "content-type": "application/json", "cf-ipcountry": "US" },
+      body: JSON.stringify(data),
+    }),
+    env,
+    undefined,
+    t,
+  );
+  assert.equal(response.status, 401);
+  assert.equal((await call("exchange", data)).status, 409);
+});
+test("verified applications, waitlist opt-out, MFA and owner review", async () => {
+  const { env } = fixture();
+  Object.assign(env, {
+    CLERK_PK: "pk_live_fixture",
+    AGREEMENT_URL: "https://example.org/terms",
+    PRIVACY_URL: "https://example.org/privacy",
+    TERMS_VERSION: "one",
+  });
+  const send = (path, b, country = "US", admin = false, mfa = false) =>
+    route(
+      Object.assign(
+        new Request(origin + "/" + path, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(b),
+        }),
+        { cf: { country } },
+      ),
+      env,
+      async () => ({
+        id: admin ? "user_owner" : "user_new",
+        email: "new@example.org",
+        admin,
+        mfa,
+        joined: t,
+      }),
+      t,
+    );
+  const data = {
+    name: "Sam",
+    version: "one",
+    age: true,
+    resident: true,
+    accept: true,
+    country: "US",
+    state: "CA",
+    model: "Mac mini",
+    processor: "M4",
+    ram: "24",
+    macOS: "26",
+    experience: "Student",
+    reason: "Learn",
+    project: "Racing",
+  };
+  assert.equal((await send("apply", data, "CA")).status, 403);
+  assert.equal((await send("apply", { ...data, age: false })).status, 400);
+  assert.equal(
+    (await send("apply", { ...data, status: "approved" })).status,
+    200,
+  );
+  assert.equal((await send("apply", data)).status, 409);
+  assert.equal((await send("code", {})).status, 403);
+  const change = { action: "approved", id: "user_new" };
+  assert.equal((await send("review", change)).status, 403);
+  assert.equal((await send("review", change, "US", true)).status, 403);
+  assert.equal((await send("review", change, "US", true, true)).status, 200);
+  assert.equal((await send("code", {})).status, 200);
+  const wait = { country: "GB", marketing: false, version: "one" };
+  assert.equal((await send("waitlist", wait, "GB")).status, 200);
+  assert.equal((await send("waitlist", wait, "GB")).status, 409);
+  assert.equal((await send("leave", {}, "GB")).status, 200);
+});
+test("private downloads require approval, expire, work once and respect emergency stop", async () => {
+  const { env, db, call } = fixture();
+  env.INSTALLERS = { get: async () => ({ body: "abc", size: 3 }) };
+  db.exec(
+    "INSERT INTO releases VALUES('lite','1','private',3,'sha','notes',1,1)",
+  );
+  const data = { edition: "lite" };
+  assert.equal((await call("ticket", data, t, "user_B")).status, 403);
+  const ticket = async () => ({
+    ...data,
+    ...(await (await call("ticket", data)).json()),
+  });
+  const a = await ticket();
+  assert.equal((await call("redeem", a, t + 120)).status, 403);
+  const b = await ticket();
+  assert.equal(await (await call("redeem", b)).text(), "abc");
+  assert.equal((await call("redeem", b)).status, 403);
+  const c = await ticket();
+  await call("review", { action: "disable" }, t, "user_owner");
+  assert.equal((await call("redeem", c)).status, 403);
 });
