@@ -12,7 +12,7 @@ export function page(e,usa) {
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:1000px;padding:0 5% 80px;background:radial-gradient(ellipse at 80% 0,#302318,transparent 48%) fixed,#0c0d10;color:#faf8f5;font:16px/1.5 system-ui}nav,.row,.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}nav,.row{justify-content:space-between}nav{padding:22px 0;border-bottom:1px solid #ffffff20}a{color:inherit;text-decoration:none}a:hover,summary{color:#ffda99}nav a:first-child{display:flex;align-items:center;gap:10px;font-weight:750;font-size:19px;letter-spacing:-.7px}img{border-radius:22%}button,input,.cta{border:1px solid #ffffff26;padding:11px 16px;font:600 14px system-ui;border-radius:12px;background:#252529;color:white;cursor:pointer}button:hover,.cta:hover{filter:brightness(1.12)}button:disabled{opacity:.5;cursor:default}input{background:#111216;min-width:0;flex:1;cursor:text}.primary,.cta{background:#ffda99;color:#201809}h1,h2,h3,p{margin:0}h1{font-size:clamp(32px,5vw,52px);letter-spacing:-.055em;line-height:1.12}h2{letter-spacing:-.04em;font-size:25px}p,small{color:#bcbcc5}p{margin:8px 0 18px}small{display:block;font-size:14px}section,details{background:#18191ddd;border:1px solid #ffffff1a;border-radius:20px;margin-top:18px;padding:clamp(17px,3vw,30px)}#hero,#pair{background:linear-gradient(115deg,#30271d,#18191d);border-color:#d6a76555}#auth{display:flex;justify-content:center}#intro{text-align:center;padding:40px 0 6px}#intro p{max-width:490px;margin:12px auto}#notice{font-size:13px;color:#e1bd89}#menu{margin:32px 0 24px}#menu button[aria-selected=true]{background:#faf8f5;color:#121315}.line{border-top:1px solid #ffffff1a;padding:18px 0}.line:first-child{margin-top:16px}strong{overflow-wrap:anywhere}summary{cursor:pointer;font-weight:600}#error{color:#ffba97}#error:empty{display:none}#matches{font:700 30px monospace;letter-spacing:3px;color:#ffda99}#manual{width:100%;margin:14px 0}dialog{max-width:min(420px,94vw);border:1px solid #ffffff30;border-radius:18px;background:#1b1c21;color:white;padding:24px;overflow-wrap:anywhere}dialog::backdrop{background:#000a}#adminRows button{font-size:13px;padding:9px 12px}[hidden]{display:none!important}@media(max-width:520px){body{padding-inline:14px}nav a:first-child{font-size:16px}nav{font-size:14px}.actions{gap:7px}button,.cta{padding:11px 12px}#intro{padding-top:24px}#menu{margin-top:20px}}
 </style>
-<nav><a href="https://lumnos-games.pages.dev/"><img src="https://lumnos-games.pages.dev/img/lumnos-pro.png" width="38" height="38" alt="">Lumnos Games</a><a href="https://lumnos-games.pages.dev/#editions">Beta &amp; setup</a></nav>
+<nav><a href="https://lumnos-games.pages.dev/"><svg width="36" height="36" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path fill="#2255ed" d="M4 11 15 3v23l-11 10Z"/><path fill="#1430ae" d="M4 36 15 26h23l-9 10Z"/><path fill="#4c83ff" d="M28 1c1.5 7 3 9 11 11-8 2-9.5 4-11 11-2-7-4-9-11-11C24 10 26 8 28 1Z"/></svg>Lumnos Games</a><a href="https://lumnos-games.pages.dev/#editions">Beta &amp; setup</a></nav>
 <div id="intro"><h1>Your account</h1><p>Connecting…</p></div>
 <p id="error" role="alert"></p><div id="auth"></div>
 ${controls}<main hidden>
@@ -80,16 +80,18 @@ function pairing(){
  el('#pair').replaceChildren(node('h2','Approved. Return to the Mac app.'));el('#pair').hidden=false;setTimeout(devices,5000)}
 }
 ${client}
-async function start(){await Clerk.load({ui:{ClerkUI:window.__internal_ClerkUICtor}});if(!Clerk.user){
- const signup=new URLSearchParams(location.search).has('signup')
- el('#intro h1').textContent=signup?'Join the beta':'Your account'
- el('#intro p').textContent=${JSON.stringify(e.CLERK_PK.startsWith("pk_test_")?"Beta preview · Test accounts only. Use a unique password. The 30-day trial starts on first activation.":"Lite is free. Try Pro for 30 days from activation.")}
+async function start(){
+ if(!config.open&&(intent==='apply'||intent==='waitlist')){sessionStorage.removeItem('intent');formFor(null);return}
+ await Clerk.load({ui:{ClerkUI:window.__internal_ClerkUICtor}});if(!Clerk.user){
+ const signup=params.has('signup')||(!params.has('login')&&!!params.get('view')&&intent!=='support')
+ el('#intro h1').textContent=signup?'Create your account':'Sign in to Lumnos'
+ el('#intro p').textContent=${JSON.stringify(e.CLERK_PK.startsWith("pk_test_")?"Beta preview · Test accounts only.":"Sign in or create an account to continue.")}
  if(intent==='apply'||intent==='waitlist'){
- el('#intro h1').textContent=intent==='apply'?'US beta':'International waitlist'
- if(!config.open){el('#intro p').textContent='Preview the registration form below.';el('#auth').replaceChildren(node('a','Return to Lumnos','cta'));el('#auth a').href='https://lumnos-games.pages.dev/';formFor(null);sessionStorage.removeItem('intent');return}
+ el('#intro p').textContent='First, verify your email. Then we’ll guide you through the '+(intent==='apply'?'application.':'waitlist.')
+
  }
- const options={routing:'hash',forceRedirectUrl:location.origin,signUpForceRedirectUrl:location.origin,signInForceRedirectUrl:location.origin,signUpUrl:location.origin+'/?signup=1',signInUrl:location.origin+'/',appearance:{variables:{colorPrimary:'#986023',colorBackground:'#fffcf7',borderRadius:'0.85rem'}}}
- if(new URLSearchParams(location.search).has('signup'))Clerk.mountSignUp(el('#auth'),options)
+ const options={routing:'hash',forceRedirectUrl:location.origin,signUpForceRedirectUrl:location.origin,signInForceRedirectUrl:location.origin,signUpUrl:location.origin+'/?signup=1',signInUrl:location.origin+'/?login=1',appearance:{variables:{colorPrimary:'#214fe4',colorBackground:'#ffffff',colorText:'#101524',borderRadius:'0.85rem'},elements:{headerTitle:{display:'none'},headerSubtitle:{display:'none'}}}}
+ if(signup)Clerk.mountSignUp(el('#auth'),options)
  else Clerk.mountSignIn(el('#auth'),options)
  return}
  el('#intro').hidden=true;el('#out').onclick=()=>{sessionStorage.removeItem('pair');Clerk.signOut({redirectUrl:location.origin})}
