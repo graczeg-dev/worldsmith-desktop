@@ -7,13 +7,22 @@ export function page(e) {
     throw Error();
   return new Response(
     `<!doctype html><html lang="en"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Lumnos Games · Account</title>
-<style>body{color:#eee;background:#101113;font:17px/1.55 system-ui;max-width:490px;margin:5vh auto;padding:20px;background:radial-gradient(ellipse at top,#28241e 0,#101113 62%) fixed}h1{letter-spacing:-.05em}button,input{border:0;padding:12px;border-radius:9px;margin:6px;font:inherit}input{width:90%}button{background:#ffd592;cursor:pointer}button:disabled{opacity:.5}section{margin:24px 0}small{color:#ccc}h1,#status{text-align:center}#auth{display:flex;justify-content:center}#status{color:#ddd;font-size:16px;text-wrap:balance}#status:empty{display:none}#issue{width:100%;margin:0}button:hover{filter:brightness(.94)}small{display:block;margin:10px 0}button:focus-visible{outline:3px solid #8badff}a{color:#ffda9c;text-underline-offset:4px}nav{display:flex;justify-content:space-between;align-items:center;font-size:14px}nav span{color:#ffda9c}h1 img{border-radius:22%;vertical-align:middle;margin-right:12px}#trial{padding:20px;border-radius:18px;background:#25211c;border:1px solid #765832}#trial strong{display:block;font-size:22px}#trial p{margin:6px 0;font-size:15px}#devices:empty:after{content:"No Macs connected yet."}#del{background:transparent;color:#ffb9ac;font-size:14px}#profile,#out{background:#333;color:white;font-size:15px}#notice{color:#c9c7c5;text-align:center;font-size:14px}</style>
-<nav><a href="https://lumnos-games.pages.dev/">← Back to downloads</a><span>${e.CLERK_PK.startsWith("pk_test_")?"Beta preview":"Account"}</span></nav>
-<h1><img src="https://lumnos-games.pages.dev/img/lumnos-pro.png" width="46" height="46" alt="">Lumnos Games</h1><p id="status">Connecting securely…</p>${e.CLERK_PK.startsWith("pk_test_")?'<p id="notice">Test accounts only. Use a unique test password. This trial applies to beta builds only. Public Mac downloads cannot pair yet.</p>':""}<div id="auth"></div><main hidden>
-<section id="trial"><strong id="remaining"></strong><p id="until"></p><p>Lite stays free. No automatic charges.</p><a href="https://lumnos-games.pages.dev/#editions">Download Lite ↓</a></section>
-<section><button id="issue">Get Mac sign-in code</button><input readonly hidden aria-label="Sign-in code"><small>Paste the code only into your Lumnos Games app within three minutes. Never share it.</small></section>
-<h2>Your Macs</h2><div id="devices"></div><p>Revoked devices can use a previously issued offline license for up to seven days, never beyond trial expiry.</p>
-<button id="profile">Account settings</button><button id="out">Sign out of browser</button><button id="del">Delete account</button></main>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1000px;padding:0 5% 80px;background:radial-gradient(ellipse at 80% 0,#302318,transparent 48%) fixed,#0c0d10;color:#faf8f5;font:16px/1.5 system-ui}nav,.row,.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}nav,.row{justify-content:space-between}nav{padding:22px 0;border-bottom:1px solid #ffffff20}a{color:inherit;text-decoration:none}a:hover,summary{color:#ffda99}nav a:first-child{display:flex;align-items:center;gap:10px;font-weight:750;font-size:19px;letter-spacing:-.7px}img{border-radius:22%}button,input,.cta{border:1px solid #ffffff26;padding:11px 16px;font:600 14px system-ui;border-radius:12px;background:#252529;color:white;cursor:pointer}button:hover,.cta:hover{filter:brightness(1.12)}button:disabled{opacity:.5;cursor:default}input{background:#111216;min-width:0;flex:1;cursor:text}.primary,.cta{background:#ffda99;color:#201809}h1,h2,h3,p{margin:0}h1{font-size:clamp(32px,5vw,52px);letter-spacing:-.055em;line-height:1.12}h2{letter-spacing:-.04em;font-size:25px}p,small{color:#bcbcc5}p{margin:8px 0 18px}small{display:block;font-size:14px}section,details{background:#18191ddd;border:1px solid #ffffff1a;border-radius:20px;margin-top:18px;padding:clamp(17px,3vw,30px)}#hero,#pair{background:linear-gradient(115deg,#30271d,#18191d);border-color:#d6a76555}#auth{display:flex;justify-content:center}#intro{text-align:center;padding:40px 0 6px}#intro p{max-width:490px;margin:12px auto}#notice{font-size:13px;color:#e1bd89}#menu{margin:32px 0 24px}#menu button[aria-selected=true]{background:#faf8f5;color:#121315}.line{border-top:1px solid #ffffff1a;padding:18px 0}.line:first-child{margin-top:16px}strong{overflow-wrap:anywhere}summary{cursor:pointer;font-weight:600}#error{color:#ffba97}#error:empty{display:none}#matches{font:700 30px monospace;letter-spacing:3px;color:#ffda99}#manual{width:100%;margin:14px 0}dialog{max-width:min(420px,94vw);border:1px solid #ffffff30;border-radius:18px;background:#1b1c21;color:white;padding:24px;overflow-wrap:anywhere}dialog::backdrop{background:#000a}#adminRows button{font-size:13px;padding:9px 12px}[hidden]{display:none!important}@media(max-width:520px){body{padding-inline:14px}nav a:first-child{font-size:16px}nav{font-size:14px}.actions{gap:7px}button,.cta{padding:11px 12px}#intro{padding-top:24px}#menu{margin-top:20px}}
+</style>
+<nav><a href="https://lumnos-games.pages.dev/"><img src="https://lumnos-games.pages.dev/img/lumnos-pro.png" width="38" height="38" alt="">Lumnos Games</a><a href="https://lumnos-games.pages.dev/#editions">Downloads ↓</a></nav>
+<div id="intro"><h1>Your account</h1><p>Connecting…</p></div>
+<p id="error" role="alert"></p><div id="auth"></div>
+<main hidden>
+<div id="menu" class="actions"><button id="home" aria-selected="true">Account</button><button hidden id="manage">Admin</button><button id="out" style="margin-left:auto">Sign out</button></div>
+<div id="account">
+<section hidden id="pair"><h2>Connect this Mac?</h2><p>Only approve if you started sign-in in the Mac app and the code matches.</p><div id="matches"></div><p class="actions"><button class="primary" id="approve">Connect Mac</button><button id="cancel">Cancel</button></p></section>
+<section id="hero"><small id="email"></small><h1 id="remaining"></h1><p id="until"></p><div class="actions"><a class="cta" href="https://github.com/graczeg-dev/worldsmith-desktop/releases/latest/download/Worldsmith-Lite.dmg">Download Lite ↓</a><button id="profile">Edit profile</button></div><p id="notice">Free on Apple silicon · macOS 26+ · 16 GB memory. The public Lite download works without sign-in. Only beta builds can connect.</p></section>
+<section><h2>Your Macs</h2><p>In the beta app, choose Lumnos → Account &amp; trial, then sign in. Approve the matching code here.</p><div id="devices"></div><small>Offline access may last up to seven days after disconnection.</small>
+<details><summary>Connect with a manual code</summary><p>Use this if your browser doesn’t open automatically. Paste only into your Mac app within three minutes.</p><button id="issue">Get code</button><input id="manual" readonly hidden aria-label="Sign-in code"><button id="copy" hidden>Copy code</button></details></section>
+<details><summary>Account settings</summary><p>Deleting your account removes device access. Projects stay on your Mac.</p><button id="del">Delete account</button></details></div>
+<div id="admin" hidden><h1>Beta access</h1><p id="stats"></p><form id="search" class="actions"><input type="search" id="query" aria-label="Find a member" placeholder="Search email or name"><button class="primary">Search</button></form><section><div class="row"><h2>Members</h2><button id="reload">Refresh</button></div><div id="adminRows"></div><div class="row"><button id="prev">← Previous</button><button id="next">Next →</button></div></section><p>Pausing Pro signs out all Macs. Offline licenses can remain valid for up to seven days. Lite stays free.</p></div>
+</main><dialog><h2 id="question"></h2><p id="detail"></p><form method="dialog" class="actions"><button value="cancel">Cancel</button><button value="ok" class="primary">Confirm</button></form></dialog>
 <script crossorigin="anonymous" src="${host.origin}/npm/@clerk/ui@1/dist/ui.browser.js"></script>
 <script crossorigin="anonymous" data-clerk-publishable-key="${e.CLERK_PK}" src="${host.origin}/npm/@clerk/clerk-js@6/dist/clerk.browser.js"></script>
 <script>
@@ -21,38 +30,81 @@ const el=s=>document.querySelector(s)
 async function api(path,body={}){
  const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+await Clerk.session.getToken()},body:JSON.stringify(body)})
  if(!r.ok)throw Error();return r.json()}
-window.onunhandledrejection=()=>el('#status').textContent='Unable to complete that request. Refresh and sign in again.'
-async function devices(){const list=await api('/devices');el('#devices').replaceChildren();for(const d of list){
- const b=document.createElement('button');b.textContent='Revoke Mac '+d.device.slice(0,8)+' · '+new Date(d.seen*1000).toLocaleDateString()
- b.onclick=async()=>{await api('/revoke',{device:d.device});await devices()};el('#devices').append(b)}}
+const warn=()=>el('#error').textContent='Request failed. Refresh to check your account before retrying.'
+window.onunhandledrejection=warn
+const date=t=>new Date(t*1000).toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'})
+function node(tag,text,cls=''){const n=document.createElement(tag);n.textContent=text;n.className=cls;return n}
+function ask(title,text){const d=el('dialog');el('#question').textContent=title;el('#detail').textContent=text;d.returnValue='';d.showModal();return new Promise(resolve=>d.onclose=()=>resolve(d.returnValue==='ok'))}
+async function devices(){
+ const list=await api('/devices'),box=el('#devices');box.replaceChildren()
+ if(!list.length)box.append(node('p','No Macs connected yet.'))
+ for(const d of list){const row=node('div','','line row'),b=node('button','Disconnect')
+ b.onclick=async()=>{if(await ask('Disconnect this Mac?',d.device.slice(0,8))){await api('/revoke',{device:d.device});await devices()}}
+ row.append(node('span','Mac '+d.device.slice(0,8)+' · '+date(d.seen)),b);box.append(row)}
+}
+let offset=0,query='',request=0
+async function members(){
+ const current=++request,box=el('#adminRows');box.replaceChildren(node('p','Loading members…'));el('#error').textContent=''
+ const data=await api('/admin',{action:'list',offset,query});if(current!==request)return
+ el('#stats').textContent=data.macs+' connected Macs · '+data.paused+' paused accounts'
+ el('#prev').disabled=!offset;el('#next').disabled=!data.more;box.replaceChildren()
+ if(!data.rows.length)box.append(node('p','No members found.'))
+ for(const r of data.rows){
+  const row=node('div','','line'),actions=node('div','','actions')
+  row.append(node('strong',r.email),node('p',(r.owner?'Admin · Unlimited':r.blocked?'Paused':(r.end*1000>Date.now()?'Ends ':'Expired ')+date(r.end))+' · Macs: '+r.macs))
+  if(!r.owner)for(const [action,label] of [['extend7','+7 days'],['extend30','+30 days'],r.blocked?['resume','Resume Pro']:['pause','Pause Pro'],['disconnect','Sign out Macs']]){
+   const b=node('button',label);actions.append(b)
+   b.onclick=async()=>{if(!await ask(label+'?',r.email+(action.startsWith('extend')?' · Adds time to the current trial or starts today if expired.':action==='resume'?' · Restores remaining trial time.':' · Invalidates all Mac sessions.')))return
+    actions.querySelectorAll('button').forEach(x=>x.disabled=true);await api('/admin',{id:r.id,action});await members()}
+  }
+  row.append(actions);box.append(row)
+ }
+}
+function tab(admin){el('#account').hidden=admin;el('#admin').hidden=!admin;el('#manage').setAttribute('aria-selected',admin);el('#home').setAttribute('aria-selected',!admin);if(admin)members();else devices()}
+el('#home').onclick=()=>tab(false);el('#manage').onclick=()=>tab(true)
+el('#prev').onclick=()=>{offset=Math.max(0,offset-10);members()};el('#next').onclick=()=>{offset+=10;members()}
+el('#reload').onclick=members;el('#search').onsubmit=e=>{e.preventDefault();offset=0;query=el('#query').value;members()}
+const match=location.hash.match(/^#pair=([a-f0-9]{64})$/)
+if(match){sessionStorage.setItem('pair',JSON.stringify({challenge:match[1],until:Date.now()+180000}));history.replaceState(null,'',location.pathname)}
+function pairing(){
+ const pair=JSON.parse(sessionStorage.getItem('pair')||'null');if(!pair)return
+ const clear=()=>{sessionStorage.removeItem('pair');el('#pair').hidden=true}
+ if(pair.until<Date.now()){clear();return}
+ el('#pair').hidden=false;el('#matches').textContent=pair.challenge.slice(0,8).toUpperCase()
+ el('#cancel').onclick=clear;el('#approve').onclick=async()=>{
+ if(Date.now()>pair.until){clear();el('#error').textContent='Request expired. Start again in the Mac app.';return}
+ el('#approve').disabled=true;await api('/pair',{challenge:pair.challenge});clear()
+ el('#pair').replaceChildren(node('h2','Approved. Return to the Mac app.'));el('#pair').hidden=false;setTimeout(devices,5000)}
+}
 async function start(){await Clerk.load({ui:{ClerkUI:window.__internal_ClerkUICtor}});if(!Clerk.user){
- el('#status').textContent='Lite is free. Your 30-day Pro trial starts when you sign up. No card required.'
- const options={routing:'hash',forceRedirectUrl:location.origin,signUpForceRedirectUrl:location.origin,signInForceRedirectUrl:location.origin,signUpUrl:location.origin+'/?signup=1',signInUrl:location.origin+'/',appearance:{variables:{colorPrimary:'#3246c5',borderRadius:'0.85rem'}}}
+ const signup=new URLSearchParams(location.search).has('signup')
+ el('#intro h1').textContent=signup?'Join the beta':'Your account'
+ el('#intro p').textContent=${JSON.stringify(e.CLERK_PK.startsWith("pk_test_")?"Beta preview · Test accounts only. Use a unique password. The 30-day trial starts at signup.":"Lite is free. Try Pro for 30 days from signup.")}
+ const options={routing:'hash',forceRedirectUrl:location.origin,signUpForceRedirectUrl:location.origin,signInForceRedirectUrl:location.origin,signUpUrl:location.origin+'/?signup=1',signInUrl:location.origin+'/',appearance:{variables:{colorPrimary:'#986023',colorBackground:'#fffcf7',borderRadius:'0.85rem'}}}
  if(new URLSearchParams(location.search).has('signup'))Clerk.mountSignUp(el('#auth'),options)
  else Clerk.mountSignIn(el('#auth'),options)
  return}
- el('#status').textContent=Clerk.user.primaryEmailAddress.emailAddress;const end=Clerk.user.createdAt.getTime()+30*86400000
- const days=Math.ceil((end-Date.now())/86400000)
- el('#remaining').textContent=days>0?'Pro trial · '+days+(days===1?' day left':' days left'):'Pro trial ended'
- el('#until').textContent=(days>0?'Ends ':'Ended ')+new Date(end).toLocaleString()
- if((await api('/access')).admin){
-  el('#remaining').textContent='Admin · Unlimited Pro'
-  el('#until').textContent='No trial expiry or subscription required.'
- }
- el('main').hidden=false;await devices()}
+ el('#intro').hidden=true;el('#out').onclick=()=>{sessionStorage.removeItem('pair');Clerk.signOut({redirectUrl:location.origin})}
+ const access=await api('/access'),days=Math.ceil((access.end*1000-Date.now())/86400000)
+ el('#email').textContent=Clerk.user.primaryEmailAddress.emailAddress
+ el('#remaining').textContent=access.admin?'Admin · Unlimited Pro':access.blocked?'Pro paused':days>0?'Pro · '+days+(days===1?' day left':' days left'):'Lite · Free'
+ el('#until').textContent=access.admin?'No expiry or subscription required.':access.blocked?'Lite is still available.':(days>0?'Trial ends ':'Trial ended ')+date(access.end)+'. No automatic charges.'
+ el('#manage').hidden=!access.admin;el('main').hidden=false
+ if(!access.blocked)pairing()
+ await devices()}
 let expiry
 el('#issue').onclick=async()=>{
- const field=el('input'),button=el('#issue')
+ const field=el('#manual'),button=el('#issue')
  button.disabled=true
  try {
   const {code}=await api('/code')
   clearTimeout(expiry)
-  field.value=code;field.hidden=false;field.select()
-  expiry=setTimeout(()=>{field.value='';field.hidden=true},180000)
+  el('#copy').hidden=false;el('#copy').textContent='Copy code';field.value=code;field.hidden=false;field.select()
+  expiry=setTimeout(()=>{el('#copy').hidden=true;field.value='';field.hidden=true},180000)
  }finally{button.disabled=false}
 }
 el('#profile').onclick=()=>Clerk.openUserProfile()
-el('#out').onclick=()=>Clerk.signOut({redirectUrl:location.origin})
+el('#copy').onclick=async()=>{await navigator.clipboard.writeText(el('#manual').value);el('#copy').textContent='Copied'}
 el('#del').onclick=async()=>{if(prompt('Delete your account and device access? Local projects remain. Type DELETE to confirm.')==='DELETE'){await api('/delete',{confirm:'DELETE'});location.replace('/')}}
 start()
 </script></html>`,
