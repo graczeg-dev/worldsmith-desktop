@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'"
+  /><title>Lumnos Games</title>
+  <style>
+    body {
+      background: #fff;
+      color: #101524;
+      font: 15px/1.5 system-ui;
+      margin: 0;
+      padding: 34px;
+    }
+    h1 {
+      font-size: 34px;
+      line-height: 1.1;
+      letter-spacing: -1.4px;
+      margin: 26px 0 14px;
+    }
+    small {
+      letter-spacing: 2px;
+      color: #214fe4;
+    }
+    p {
+      color: #566478;
+    }
+    input,
+    button {
+      box-sizing: border-box;
+      border: 0;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font: inherit;
+      margin: 5px 4px 5px 0;
+      color: #101524;
+      background: #eef3ff;
+    }
+    input {
+      width: 100%;
+      background: #fff;
+      border: 1px solid #d5ddeb;
+    }
+    button {
+      cursor: pointer;
+      font-weight: 600;
+    }
+    #browser,
+    #exchange {
+      background: #214fe4;
+      color: #fff;
+    }
+    hr {
+      border: 0;
+      border-top: 1px solid #e3e8f1;
+      margin: 24px 0;
+    }
+    #message {
+      color: #163db8;
+    }
+    #updates {
+      max-height: 74px;
+      overflow: auto;
+    }
+    summary {
+      cursor: pointer;
+      color: #214fe4;
+    }
+    details {
+      margin: 14px 0;
+    }
+    #browser {
+      width: 100%;
+      padding: 15px;
+    }
+    #message {
+      font-weight: 600;
+    }
+    button:hover {
+      filter: brightness(1.12);
+    }
+  </style>
+  <div style="display:flex;align-items:center;gap:12px;font-size:19px;font-weight:700;letter-spacing:-.8px"><svg width="36" height="36" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path fill="#2255ed" d="M4 11 15 3v23l-11 10Z"/><path fill="#1430ae" d="M4 36 15 26h23l-9 10Z"/><path fill="#4c83ff" d="M28 1c1.5 7 3 9 11 11-8 2-9.5 4-11 11-2-7-4-9-11-11C24 10 26 8 28 1Z"/></svg> Lumnos Games</div>
+  <h1 id="title">Your account</h1>
+  <p id="intro"></p>
+  <button id="browser">Sign in with your browser ↗</button>
+  <details hidden>
+    <summary>Use a code instead</summary>
+    <form>
+      <input
+        aria-label="One-time code"
+        placeholder="Paste your one-time code"
+        autocomplete="off"
+        type="password"
+        maxlength="64"
+        required
+      /><button id="exchange">Connect this Mac</button>
+    </form>
+  </details>
+  <button id="skip" hidden>Continue with Lite</button
+  ><button id="refresh">Refresh access</button
+  ><button id="logout">Sign out</button>
+  <p id="message" role="status"></p>
+  <hr />
+  <strong>Software updates</strong>
+  <p id="updates"></p>
+  <button id="check">Check for updates</button
+  ><button id="install" hidden>Restart and install</button>
+  <script src="access.js"></script>
+</html>

@@ -1,0 +1,12 @@
+{
+  "dependencies": {
+    "@electron/notarize": "^3.1.2",
+    "@electron/osx-sign": "^2.7.3",
+    "jose": "^6.3.1",
+    "prettier": "^3.10.3",
+    "wrangler": "^4.177.0"
+  },
+  "overrides": {
+    "ws": "8.23.4"
+  }
+}

@@ -1,0 +1,9 @@
+node_modules/
+.wrangler/
+.keys/
+.env*
+.dev.vars*
+*.p8
+*.p12
+*.pem
+*.log

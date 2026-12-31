@@ -1,0 +1,44 @@
+{
+  "name": "lumnos-games-staging",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-01-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "triggers": { "crons": ["13 4 * * *"] },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "lumnos-games-staging",
+      "database_id": "7a2bff5f-368c-48bc-b807-aa4ab06aa71f",
+    },
+  ],
+  "ratelimits": [
+    {
+      "name": "LIMIT",
+      "namespace_id": "259123",
+      "simple": { "limit": 60, "period": 60 },
+    },
+  ],
+  "env": {
+    "production": {
+      "name": "lumnos-games-production",
+      "workers_dev": true,
+      "preview_urls": false,
+      "triggers": { "crons": ["23 4 * * *"] },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "lumnos-games-production",
+          "database_id": "09f7eb2f-fdf8-42ed-af50-f6db94851b1c",
+        },
+      ],
+      "ratelimits": [
+        {
+          "name": "LIMIT",
+          "namespace_id": "259124",
+          "simple": { "limit": 60, "period": 60 },
+        },
+      ],
+    },
+  },
+}
