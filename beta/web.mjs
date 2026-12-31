@@ -35,6 +35,10 @@ async function start(){await Clerk.load({ui:{ClerkUI:window.__internal_ClerkUICt
  const days=Math.ceil((end-Date.now())/86400000)
  el('#remaining').textContent=days>0?'Pro trial · '+days+(days===1?' day left':' days left'):'Pro trial ended'
  el('#until').textContent=(days>0?'Ends ':'Ended ')+new Date(end).toLocaleString()
+ if((await api('/access')).admin){
+  el('#remaining').textContent='Admin · Unlimited Pro'
+  el('#until').textContent='No trial expiry or subscription required.'
+ }
  el('main').hidden=false;await devices()}
 let expiry
 el('#issue').onclick=async()=>{
