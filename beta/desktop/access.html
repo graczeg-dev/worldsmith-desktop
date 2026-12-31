@@ -62,21 +62,41 @@
       max-height: 74px;
       overflow: auto;
     }
+    summary {
+      cursor: pointer;
+      color: #e7c38e;
+    }
+    details {
+      margin: 14px 0;
+    }
+    #browser {
+      width: 100%;
+      padding: 15px;
+    }
+    #message {
+      font-weight: 600;
+    }
+    button:hover {
+      filter: brightness(1.12);
+    }
   </style>
   <small>LUMNOS GAMES</small>
   <h1 id="title">Your account</h1>
   <p id="intro"></p>
   <button id="browser">Sign in with your browser ↗</button>
-  <form hidden>
-    <input
-      aria-label="One-time code"
-      placeholder="Paste your one-time code"
-      autocomplete="off"
-      type="password"
-      maxlength="64"
-      required
-    /><button id="exchange">Connect this Mac</button>
-  </form>
+  <details hidden>
+    <summary>Use a code instead</summary>
+    <form>
+      <input
+        aria-label="One-time code"
+        placeholder="Paste your one-time code"
+        autocomplete="off"
+        type="password"
+        maxlength="64"
+        required
+      /><button id="exchange">Connect this Mac</button>
+    </form>
+  </details>
   <button id="skip" hidden>Continue with Lite</button
   ><button id="refresh">Refresh access</button
   ><button id="logout">Sign out</button>
