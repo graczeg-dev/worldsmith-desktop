@@ -191,11 +191,11 @@ function formFor(access,draft={}){
 function showFiles(access){
  const box=el('#files'),a=access.application
  const icon=edition=>{const img=node('img','');img.alt='';img.src='https://lumnos-games.pages.dev/img/lumnos-'+edition+'.png';return img}
- const releases=access.us&&!access.blocked&&a?.status==='approved'?access.releases.filter(r=>r.edition==='lite'||a.plan==='pro'||(a.plan==='trial'&&(!a.activated||access.end*1000>Date.now()))):[]
+ const releases=access.us&&access.admin?access.releases:access.us&&!access.blocked&&a?.status==='approved'?access.releases.filter(r=>r.edition==='lite'||a.plan==='pro'||(a.plan==='trial'&&(!a.activated||access.end*1000>Date.now()))):[]
  if(!releases.length){
  const empty=node('div','','empty')
  empty.append(icon('lite'),icon('pro'),el('#notice'));box.append(empty)
- el('#notice').textContent=access.blocked?'Downloads are paused for this account.':!access.us?'Beta downloads are available in the US only.':a?.status==='approved'?'You’re approved. The Mac installer isn’t available yet.':a?.status==='pending'?'Application received. Your downloads will appear here after approval.':a?.status==='waitlisted'||access.waiting?'You’re on the waitlist.':a?'No downloads are available for this account.':access.owner?'No Mac installers are available yet.':config.open?'Apply for access to download Lumnos for Mac.':'Beta applications are closed. No downloads are available yet.'
+ el('#notice').textContent=access.blocked?'Downloads are paused for this account.':!access.us?'Beta downloads are available in the US only.':a?.status==='approved'?'You’re approved. The Mac installer isn’t available yet.':a?.status==='pending'?'Application received. Your downloads will appear here after approval.':a?.status==='waitlisted'||access.waiting?'You’re on the waitlist.':a?'No downloads are available for this account.':access.owner?(access.releases.length?'Sign in again with two-factor authentication to download as admin.':'No builds published yet. Lite and Pro will appear here when ready.'):config.open?'Apply for access to download Lumnos for Mac.':'Beta applications are closed. No downloads are available yet.'
  if(!a&&!access.blocked&&!access.waiting&&!access.owner){const link=node('a',config.open?(access.us?'Apply for beta':'Join waitlist'):'Preview signup','cta');link.href='/account?view='+(access.us?'apply':'waitlist');empty.append(link)}
  return
  }
