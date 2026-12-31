@@ -15,6 +15,19 @@ const random = () =>
   crypto.randomUUID().replaceAll("-", "") +
   crypto.randomUUID().replaceAll("-", "");
 let keys, issuer;
+function isAdmin(profile, env) {
+  return (
+    !!env.ADMIN_EMAIL &&
+    !profile.banned &&
+    !profile.locked &&
+    profile.email_addresses?.some(
+      (a) =>
+        a.id === profile.primary_email_address_id &&
+        a.verification?.status === "verified" &&
+        a.email_address?.toLowerCase() === env.ADMIN_EMAIL.toLowerCase(),
+    ) === true
+  );
+}
 async function identity(req, e) {
   const token = req.headers.get("Authorization")?.match(/^Bearer (\S+)$/)?.[1];
   if (!token || req.headers.get("Origin") !== new URL(req.url).origin) return;
@@ -48,7 +61,11 @@ async function identity(req, e) {
     )
   )
     return;
-  return { id: p.sub, joined: Math.floor(u.created_at / 1000) };
+  return {
+    id: p.sub,
+    admin: isAdmin(u, e),
+    joined: Math.floor(u.created_at / 1000),
+  };
 }
 export async function route(
   req,
@@ -97,9 +114,10 @@ export async function route(
   const b = await req.json().catch(() => null);
   if (!b || typeof b !== "object") return json({}, 400);
   const q = (sql, ...args) => e.DB.prepare(sql).bind(...args);
-  if (["/code", "/devices", "/revoke", "/delete"].includes(path)) {
+  if (["/access", "/code", "/devices", "/revoke", "/delete"].includes(path)) {
     const u = await auth(req, e).catch(() => null);
     if (!u || !Number.isSafeInteger(u.joined) || u.joined > now) return deny();
+    if (path === "/access") return json({ admin: u.admin === true });
     if (path === "/delete") {
       if (b.confirm !== "DELETE") return json({}, 400);
       const r = await fetch("https://api.clerk.com/v1/users/" + u.id, {
@@ -189,7 +207,8 @@ export async function route(
   ).first();
   if (!user || user.blocked) return deny();
   // Re-check external deletion or suspension on renewal. Network outages leave existing offline tickets intact.
-  if (path === "/refresh" && auth === identity) {
+  let admin = false;
+  if ((path === "/refresh" && auth === identity) || e.ADMIN_EMAIL) {
     const check = await fetch("https://api.clerk.com/v1/users/" + user.id, {
       headers: { Authorization: "Bearer " + e.CLERK_SECRET },
     });
@@ -199,6 +218,8 @@ export async function route(
     }
     if (!check.ok) return json({}, 503);
     const profile = await check.json();
+    if (profile.id !== user.id) return deny();
+    admin = isAdmin(profile, e);
     if (profile.locked || profile.banned) {
       await q("DELETE FROM devices WHERE owner=?", user.id).run();
       return deny();
@@ -210,11 +231,13 @@ export async function route(
     now + 90 * DAY,
     hash,
   ).run();
-  const exp = Math.min(now + 7 * DAY, user.trial_end);
+  // Preserve the original trial in D1 so removing the role restores its deadline.
+  const end = admin ? 253402300799 : user.trial_end;
+  const exp = Math.min(now + 7 * DAY, end);
   const license =
     exp <= now
       ? null
-      : await new SignJWT({ device: b.device, end: user.trial_end })
+      : await new SignJWT({ device: b.device, end, admin })
           .setIssuer(origin)
           .setAudience("lumnos-pro")
           .setSubject(user.id)
@@ -222,7 +245,7 @@ export async function route(
           .setExpirationTime(exp)
           .setProtectedHeader({ alg: "EdDSA" })
           .sign(await importPKCS8(e.LICENSE_PRIVATE, "EdDSA"));
-  return json({ token, license, end: user.trial_end });
+  return json({ token, license, end });
 }
 export default {
   async fetch(req, e) {
