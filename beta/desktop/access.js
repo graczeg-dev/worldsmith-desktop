@@ -1,12 +1,15 @@
 const el = (s) => document.querySelector(s);
 function render(s) {
-  el("#title").textContent = s.days
-    ? s.days + " days of Pro left"
-    : s.expired
-      ? "Your trial has ended"
-      : s.signed
-        ? "Reconnect to verify access"
-        : "Welcome to Lumnos";
+  el("#title").textContent =
+    s.admin
+      ? "Admin · Unlimited Pro"
+      : s.days
+        ? s.days + " days of Pro left"
+        : s.expired
+          ? "Your trial has ended"
+          : s.signed
+            ? "Reconnect to verify access"
+            : "Welcome to Lumnos";
   el("#intro").textContent =
     (s.signed
       ? "This Mac · " + s.device + ". "
