@@ -114,10 +114,122 @@ export async function route(
   const b = await req.json().catch(() => null);
   if (!b || typeof b !== "object") return json({}, 400);
   const q = (sql, ...args) => e.DB.prepare(sql).bind(...args);
-  if (["/access", "/code", "/devices", "/revoke", "/delete"].includes(path)) {
+  if (
+    [
+      "/admin",
+      "/pair",
+      "/access",
+      "/code",
+      "/devices",
+      "/revoke",
+      "/delete",
+    ].includes(path)
+  ) {
     const u = await auth(req, e).catch(() => null);
     if (!u || !Number.isSafeInteger(u.joined) || u.joined > now) return deny();
-    if (path === "/access") return json({ admin: u.admin === true });
+    const lookup = async (id) =>
+      q(
+        "SELECT trial_end,blocked,(SELECT COUNT(*) FROM devices WHERE owner=accounts.id AND expires>?) AS macs FROM accounts WHERE id=?",
+        now,
+        id,
+      ).first();
+    if (path === "/access") {
+      const row = await lookup(u.id);
+      return json({
+        admin: u.admin === true,
+        end: row?.trial_end ?? u.joined + 30 * DAY,
+        blocked: !!row?.blocked,
+      });
+    }
+    if (path === "/admin") {
+      if (u.admin !== true) return json({}, 403);
+      const clerk = async (suffix) => {
+        const r = await fetch("https://api.clerk.com/v1/users" + suffix, {
+          headers: { Authorization: "Bearer " + e.CLERK_SECRET },
+        });
+        if (!r.ok) throw Error("Directory unavailable");
+        return r.json();
+      };
+      if (b.action === "list") {
+        const offset =
+          Number.isSafeInteger(b.offset) && b.offset >= 0 ? b.offset : 0;
+        const search = new URLSearchParams({
+          limit: "11",
+          offset: String(offset),
+          order_by: "-created_at",
+        });
+        if (typeof b.query === "string" && b.query.trim())
+          search.set("query", b.query.trim().slice(0, 200));
+        const users = await clerk("?" + search);
+        const rows = await Promise.all(
+          users.slice(0, 10).map(async (person) => {
+            const row = await lookup(person.id);
+            return {
+              id: person.id,
+              email:
+                person.email_addresses.find(
+                  (a) => a.id === person.primary_email_address_id,
+                )?.email_address ?? person.id,
+              owner: person.id === u.id || isAdmin(person, e),
+              blocked: !!row?.blocked,
+              macs: row?.macs ?? 0,
+              end:
+                row?.trial_end ??
+                Math.floor(person.created_at / 1000) + 30 * DAY,
+            };
+          }),
+        );
+        const totals = await q(
+          "SELECT (SELECT COUNT(*) FROM devices WHERE expires>?) AS macs,(SELECT COUNT(*) FROM accounts WHERE blocked=1) AS paused",
+          now,
+        ).first();
+        return json({ rows, more: users.length > 10, ...totals });
+      }
+      if (
+        !["extend7", "extend30", "pause", "resume", "disconnect"].includes(
+          b.action,
+        ) ||
+        typeof b.id !== "string" ||
+        !/^user_[a-zA-Z0-9]+$/.test(b.id) ||
+        b.id === u.id
+      )
+        return json({}, 400);
+      const target = await clerk("/" + b.id);
+      if (target.id !== b.id || isAdmin(target, e)) return json({}, 403);
+      const joined = Math.floor(target.created_at / 1000);
+      const ops = [
+        q(
+          "INSERT OR IGNORE INTO accounts(id,joined,trial_end) VALUES(?,?,?)",
+          b.id,
+          joined,
+          joined + 30 * DAY,
+        ),
+      ];
+      if (b.action.startsWith("extend"))
+        ops.push(
+          q(
+            "UPDATE accounts SET trial_end=max(trial_end,?)+? WHERE id=?",
+            now,
+            (b.action === "extend7" ? 7 : 30) * DAY,
+            b.id,
+          ),
+        );
+      if (["pause", "resume"].includes(b.action))
+        ops.push(
+          q(
+            "UPDATE accounts SET blocked=? WHERE id=?",
+            Number(b.action === "pause"),
+            b.id,
+          ),
+        );
+      if (["pause", "disconnect"].includes(b.action))
+        ops.push(
+          q("DELETE FROM grants WHERE owner=?", b.id),
+          q("DELETE FROM devices WHERE owner=?", b.id),
+        );
+      await e.DB.batch(ops);
+      return json({ ok: true });
+    }
     if (path === "/delete") {
       if (b.confirm !== "DELETE") return json({}, 400);
       const r = await fetch("https://api.clerk.com/v1/users/" + u.id, {
@@ -146,6 +258,12 @@ export async function route(
       ).run();
       return json({ ok: true });
     }
+    if ((await lookup(u.id))?.blocked) return json({}, 403);
+    if (
+      path === "/pair" &&
+      (typeof b.challenge !== "string" || !/^[a-f0-9]{64}$/.test(b.challenge))
+    )
+      return json({}, 400);
     const code = random();
     await e.DB.batch([
       q(
@@ -157,12 +275,12 @@ export async function route(
       q("DELETE FROM grants WHERE owner=?", u.id),
       q(
         "INSERT INTO grants VALUES(?,?,?)",
-        await digest(code),
+        path === "/pair" ? b.challenge : await digest(code),
         u.id,
         now + 180,
       ),
     ]);
-    return json({ code });
+    return json(path === "/pair" ? { ok: true } : { code });
   }
   if (!["/exchange", "/refresh", "/logout"].includes(path))
     return json({}, 404);
