@@ -138,3 +138,37 @@ test("database deletion cascades", async () => {
   for (const n of ["devices", "grants"])
     assert.equal(db.prepare("SELECT count(*) n FROM " + n).get().n, 0);
 });
+
+test("admin access follows only the verified primary address and restores the original trial on removal", async (ctx) => {
+  const { env, login, call } = fixture();
+  env.ADMIN_EMAIL = "owner@example.com";
+  const address = {
+    id: "primary",
+    email_address: "OWNER@example.com",
+    verification: { status: "verified" },
+  };
+  const profile = {
+    id: "user_A",
+    primary_email_address_id: "primary",
+    email_addresses: [address],
+  };
+  ctx.mock.method(globalThis, "fetch", async () => Response.json(profile));
+  const after = t + 60 * DAY;
+  const s = await login(after);
+  assert.ok(ok(s, after));
+  assert.equal(s.end, 253402300799);
+  assert.equal(ok(s, after + 7 * DAY), false);
+  const renew = async () =>
+    (await call("refresh", { ...s, admin: true }, after)).json();
+  assert.ok((await renew()).license);
+  address.verification.status = "unverified";
+  assert.equal((await renew()).license, null);
+  address.verification.status = "verified";
+  profile.primary_email_address_id = "other";
+  assert.equal((await renew()).license, null);
+  profile.primary_email_address_id = "primary";
+  address.email_address = "owner+alias@example.com";
+  assert.equal((await renew()).end, t + 30 * DAY);
+  profile.banned = true;
+  assert.equal((await call("refresh", s, after)).status, 401);
+});
