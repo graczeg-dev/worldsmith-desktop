@@ -40,7 +40,7 @@ function fixture() {
         body: JSON.stringify(body),
       }),
       env,
-      async () => id && { id, joined: t },
+      async () => id && { id, joined: t, admin: id === "user_owner" },
       time,
     );
   const issue = async (time = t) => ({
@@ -171,4 +171,52 @@ test("admin access follows only the verified primary address and restores the or
   assert.equal((await renew()).end, t + 30 * DAY);
   profile.banned = true;
   assert.equal((await call("refresh", s, after)).status, 401);
+});
+test("browser pairing exchanges a private verifier once", async () => {
+  const { call } = fixture(),
+    token = "ac".repeat(32),
+    device = randomUUID();
+  const challenge = Buffer.from(
+    await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token)),
+  ).toString("hex");
+  assert.equal((await call("pair", { challenge: "short" })).status, 400);
+  assert.equal((await call("pair", { challenge })).status, 200);
+  assert.equal(
+    (await call("exchange", { device, token: challenge })).status,
+    401,
+  );
+  assert.equal((await call("exchange", { device, token })).status, 200);
+  assert.equal((await call("exchange", { device, token })).status, 401);
+});
+test("owner directory, extensions, pause, resume and revocation are gated", async (ctx) => {
+  const { call, login } = fixture(),
+    id = "user_A";
+  const admin = (action, target = id) =>
+    call("admin", { id: target, action }, t, "user_owner");
+  const person = { id, created_at: t * 1000, email_addresses: [] };
+  ctx.mock.method(globalThis, "fetch", async (url) =>
+    Response.json(url.includes("?") ? [person] : person),
+  );
+  const a = await login();
+  assert.equal(
+    (await call("admin", { admin: true, action: "list" })).status,
+    403,
+  );
+  assert.equal(
+    (await call("admin", { admin: true, action: "pause", id })).status,
+    403,
+  );
+  assert.equal((await admin("pause", "user_owner")).status, 400);
+  assert.equal((await (await admin("list")).json()).rows[0].macs, 1);
+  await admin("extend7");
+  await admin("extend30");
+  assert.equal((await (await call("access")).json()).end, t + 67 * DAY);
+  await admin("pause");
+  assert.equal((await call("refresh", a)).status, 401);
+  assert.equal((await call("code")).status, 403);
+  await admin("resume");
+  const b = await login();
+  assert.ok(ok(b));
+  await admin("disconnect");
+  assert.equal((await call("refresh", b)).status, 401);
 });
