@@ -1,3 +1,4 @@
+import { handle, open, us, routes } from "./cohort.mjs";
 import { createRemoteJWKSet, jwtVerify, SignJWT, importPKCS8 } from "jose";
 import { page } from "./web.mjs";
 const DAY = 86400;
@@ -64,6 +65,14 @@ async function identity(req, e) {
   return {
     id: p.sub,
     admin: isAdmin(u, e),
+    mfa:
+      u.two_factor_enabled === true &&
+      Number.isInteger(p.fva?.[1]) &&
+      p.fva[1] >= 0 &&
+      p.fva[1] <= 60,
+    email: u.email_addresses.find((a) => a.id === u.primary_email_address_id)
+      .email_address,
+    name: u.first_name || "",
     joined: Math.floor(u.created_at / 1000),
   };
 }
@@ -92,7 +101,8 @@ export async function route(
     !e.LICENSE_PRIVATE
   )
     return json({ error: "Beta setup pending" }, 503);
-  if (req.method === "GET" && ["/", "/account"].includes(path)) return page(e);
+  if (req.method === "GET" && ["/", "/account"].includes(path))
+    return page(e, us(req));
   if (
     req.method !== "POST" ||
     !req.headers.get("Content-Type")?.startsWith("application/json")
@@ -109,13 +119,14 @@ export async function route(
     ).success
   )
     return json({}, 429);
-  if (Number(req.headers.get("Content-Length") || 0) > 2048)
+  if (Number(req.headers.get("Content-Length") || 0) > 8192)
     return json({}, 413);
   const b = await req.json().catch(() => null);
   if (!b || typeof b !== "object") return json({}, 400);
   const q = (sql, ...args) => e.DB.prepare(sql).bind(...args);
   if (
     [
+      ...routes,
       "/admin",
       "/pair",
       "/access",
@@ -127,6 +138,8 @@ export async function route(
   ) {
     const u = await auth(req, e).catch(() => null);
     if (!u || !Number.isSafeInteger(u.joined) || u.joined > now) return deny();
+    if (routes.includes(path))
+      return handle({ path, u, b, e, now, q, req, digest, random });
     const lookup = async (id) =>
       q(
         "SELECT trial_end,blocked,(SELECT COUNT(*) FROM devices WHERE owner=accounts.id AND expires>?) AS macs FROM accounts WHERE id=?",
@@ -136,13 +149,32 @@ export async function route(
     if (path === "/access") {
       const row = await lookup(u.id);
       return json({
-        admin: u.admin === true,
+        admin: u.admin === true && !!u.mfa,
+        owner: u.admin === true,
+        name: u.name,
+        us: us(req),
+        open: open(e),
+        application: await q(
+          "SELECT status,plan,activated FROM applications WHERE owner=?",
+          u.id,
+        ).first(),
+        waiting: await q(
+          "SELECT country,marketing FROM waitlist WHERE owner=?",
+          u.id,
+        ).first(),
+        releases: e.INSTALLERS
+          ? (
+              await q(
+                "SELECT edition,version,bytes,sha,notes,created FROM releases WHERE enabled=1",
+              ).all()
+            ).results
+          : [],
         end: row?.trial_end ?? u.joined + 30 * DAY,
         blocked: !!row?.blocked,
       });
     }
     if (path === "/admin") {
-      if (u.admin !== true) return json({}, 403);
+      if (u.admin !== true || !u.mfa) return json({}, 403);
       const clerk = async (suffix) => {
         const r = await fetch("https://api.clerk.com/v1/users" + suffix, {
           headers: { Authorization: "Bearer " + e.CLERK_SECRET },
@@ -173,9 +205,14 @@ export async function route(
               owner: person.id === u.id || isAdmin(person, e),
               blocked: !!row?.blocked,
               macs: row?.macs ?? 0,
-              end:
-                row?.trial_end ??
-                Math.floor(person.created_at / 1000) + 30 * DAY,
+              end: (
+                await q(
+                  "SELECT activated FROM applications WHERE owner=?",
+                  person.id,
+                ).first()
+              )?.activated
+                ? row?.trial_end
+                : null,
             };
           }),
         );
@@ -227,6 +264,23 @@ export async function route(
           q("DELETE FROM grants WHERE owner=?", b.id),
           q("DELETE FROM devices WHERE owner=?", b.id),
         );
+      ops.push(
+        q(
+          "INSERT INTO events(actor,action,target,created) VALUES(?,?,?,?)",
+          u.id,
+          b.action,
+          b.id,
+          now,
+        ),
+      );
+      if (b.action.startsWith("extend"))
+        ops.push(
+          q(
+            "UPDATE applications SET extra=extra+? WHERE owner=? AND activated IS NULL",
+            b.action === "extend7" ? 7 : 30,
+            b.id,
+          ),
+        );
       await e.DB.batch(ops);
       return json({ ok: true });
     }
@@ -237,7 +291,12 @@ export async function route(
         headers: { Authorization: "Bearer " + e.CLERK_SECRET },
       });
       if (!r.ok) return json({}, 502);
-      await q("DELETE FROM accounts WHERE id=?", u.id).run();
+      await e.DB.batch([
+        q("DELETE FROM accounts WHERE id=?", u.id),
+        ...["applications", "reports", "waitlist", "outbox", "tickets"].map(
+          (t) => q("DELETE FROM " + t + " WHERE owner=?", u.id),
+        ),
+      ]);
       return json({ deleted: true });
     }
     if (path === "/devices")
@@ -258,6 +317,20 @@ export async function route(
       ).run();
       return json({ ok: true });
     }
+    if (!us(req))
+      return json({ error: "Activation requires a US connection." }, 403);
+    if (
+      u.admin
+        ? !u.mfa
+        : !(await q(
+            "SELECT owner FROM applications WHERE owner=? AND status='approved'",
+            u.id,
+          ).first())
+    )
+      return json(
+        { error: "Approval or admin two-factor sign-in required." },
+        403,
+      );
     if ((await lookup(u.id))?.blocked) return json({}, 403);
     if (
       path === "/pair" &&
@@ -300,6 +373,7 @@ export async function route(
   }
   let token = b.token;
   if (path === "/exchange") {
+    if (!us(req)) return deny();
     const grant = await q(
       "DELETE FROM grants WHERE hash=? AND expires>? RETURNING owner",
       key,
@@ -307,14 +381,19 @@ export async function route(
     ).first();
     if (!grant) return deny();
     token = random();
-    await q(
-      "INSERT OR REPLACE INTO devices VALUES(?,?,?,?,?)",
+    const inserted = await q(
+      "INSERT OR REPLACE INTO devices SELECT ?,?,?,?,? WHERE NOT EXISTS(SELECT 1 FROM devices WHERE owner=? AND device<>? AND expires>?) RETURNING owner",
       await digest(token),
       grant.owner,
       b.device,
       now,
       now + 90 * DAY,
-    ).run();
+      grant.owner,
+      b.device,
+      now,
+    ).first();
+    if (!inserted)
+      return json({ error: "Disconnect the previous Mac first." }, 409);
   }
   const hash = await digest(token);
   const user = await q(
@@ -343,6 +422,47 @@ export async function route(
       return deny();
     }
   }
+  const application = await q(
+    "SELECT status,plan,activated,extra FROM applications WHERE owner=?",
+    user.id,
+  ).first();
+  if (!admin && application?.status !== "approved") return deny();
+  if (path === "/exchange") {
+    const ops = [
+      q(
+        "INSERT INTO events(actor,action,target,created) VALUES(?,?,?,?)",
+        user.id,
+        "activation",
+        b.device,
+        now,
+      ),
+    ];
+    if (!admin && !application.activated) {
+      ops.push(
+        q(
+          "UPDATE accounts SET trial_end=? WHERE id=? AND EXISTS(SELECT 1 FROM applications WHERE owner=? AND activated IS NULL)",
+          now + (30 + application.extra) * DAY,
+          user.id,
+          user.id,
+        ),
+        q(
+          "UPDATE applications SET activated=? WHERE owner=? AND activated IS NULL",
+          now,
+          user.id,
+        ),
+        q(
+          "INSERT OR IGNORE INTO outbox(owner,kind,created) VALUES(?,?,?)",
+          user.id,
+          "activated",
+          now,
+        ),
+      );
+    }
+    await e.DB.batch(ops);
+    user.trial_end = (
+      await q("SELECT trial_end FROM accounts WHERE id=?", user.id).first()
+    ).trial_end;
+  }
   await q(
     "UPDATE devices SET seen=?,expires=? WHERE hash=?",
     now,
@@ -350,7 +470,13 @@ export async function route(
     hash,
   ).run();
   // Preserve the original trial in D1 so removing the role restores its deadline.
-  const end = admin ? 253402300799 : user.trial_end;
+  const end = admin
+    ? 253402300799
+    : application.plan === "pro"
+      ? 253402300798
+      : application.plan === "lite"
+        ? 0
+        : user.trial_end;
   const exp = Math.min(now + 7 * DAY, end);
   const license =
     exp <= now
@@ -376,7 +502,7 @@ export default {
   async scheduled(_, e) {
     const t = Math.floor(Date.now() / 1000);
     await e.DB.batch(
-      ["devices", "grants"].map((n) =>
+      ["devices", "grants", "tickets"].map((n) =>
         e.DB.prepare("DELETE FROM " + n + " WHERE expires<=?").bind(t),
       ),
     );
