@@ -16,7 +16,7 @@ export const controls = `
 select,textarea{background:#101115;border:1px solid #ffffff30;border-radius:10px;color:white;padding:12px;font:inherit;width:100%}textarea{resize:vertical;min-height:96px}#enroll label{display:block;margin:14px 0}#enroll input:not([type=checkbox]){width:100%;display:block}#enroll input[type=checkbox]{accent-color:#ffda99}#enroll a{text-decoration:underline;color:#ffda99}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));gap:0 16px}#queue p,#files p{white-space:pre-wrap;overflow-wrap:anywhere}#queue select{width:auto;max-width:100%}#email{overflow-wrap:anywhere}#files:empty{display:none}#queue .line{border-top:1px solid #ffffff33;margin-top:14px}#queue textarea{min-height:60px}#queue .actions{margin:10px 0}
 :root{color-scheme:light;--blue:#214fe4;--border:#dce2ed;--ink:#101524;--muted:#586578}
 body{background:#fff;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;max-width:1180px}
-nav{border-color:var(--border);padding:19px 0}nav a:last-child,#enroll a:not(.cta),summary,a:hover{color:var(--blue)}
+nav{border-color:var(--border);padding:19px 0}nav a:nth-child(2),#enroll a:not(.cta),summary,a:hover{color:var(--blue)}
 section,details,dialog,#hero,#pair,#queue{color:var(--ink);background:white;border:1px solid var(--border);box-shadow:0 8px 28px #1e376706}
 #hero,#pair{background:linear-gradient(110deg,#f2f6ff,#fff)}
 p,small,#notice,#intro p,#email{color:var(--muted)}#matches{color:var(--blue)}#error{color:#a31d3d}
@@ -63,8 +63,8 @@ function formFor(access,draft={}){
  if(!preview&&!access)return
  el('#intro').hidden=true;el('#auth').hidden=true;box.hidden=false
  document.body.classList.add('guided')
- el('nav a:last-child').href='/account'
- el('nav a:last-child').textContent=access?'Exit to account':'Sign in'
+ el('nav a:nth-child(2)').href='/account'
+ el('nav a:nth-child(2)').textContent=access?'Exit to account':'Sign in'
  const pages=wait?[
  ['Your country','Choose where you live so we can let you know when Lumnos arrives.'],
  ['Check your details','We’ll only send product news if you opt in.']
@@ -180,7 +180,7 @@ function formFor(access,draft={}){
  next.disabled=back.disabled=true
  try{await api(wait?'/waitlist':'/apply',{...data,version:config.version})}catch{el('#error').scrollIntoView();return}finally{next.disabled=back.disabled=false}
  }
- sessionStorage.removeItem('intent');const done=node('a',preview?'Back to Lumnos':'View my account','cta')
+ sessionStorage.removeItem('intent');const done=node('a',preview?'Back to Lumnos':'Go to downloads','cta')
  done.href=preview?'https://lumnos-games.pages.dev/':'/account'
  title.textContent=preview?'Preview complete':wait?'You’re on the waitlist':'Application received'
  hint.textContent=preview?'Enrollment is closed. No details were saved.':wait?'Manage your email preferences from your account.':'Your application is pending review. Check your account for updates.'
@@ -190,20 +190,30 @@ function formFor(access,draft={}){
 }
 function showFiles(access){
  const box=el('#files'),a=access.application
- if(!access.us||access.blocked||a?.status!=='approved'||!access.releases.length)return
- box.append(node('h2','Download for Mac'))
- for(const r of access.releases){
- if(r.edition==='pro'&&(a.plan==='lite'||(a.plan==='trial'&&a.activated&&access.end*1000<=Date.now())))continue
- const btn=node('button','Download '+r.edition+' ↓','primary')
- box.append(node('h3',r.edition+' · '+r.version),node('p',date(r.created)+' · '+(r.bytes/1048576).toFixed(1)+' MB · macOS 26+ · '+(r.edition==='lite'?'16':'48')+' GB memory\n'+r.notes+'\nSHA-256 '+r.sha),btn)
- btn.onclick=async()=>{btn.disabled=true;try{
+ const icon=edition=>{const img=node('img','');img.alt='';img.src='https://lumnos-games.pages.dev/img/lumnos-'+edition+'.png';return img}
+ const releases=access.us&&!access.blocked&&a?.status==='approved'?access.releases.filter(r=>r.edition==='lite'||a.plan==='pro'||(a.plan==='trial'&&(!a.activated||access.end*1000>Date.now()))):[]
+ if(!releases.length){
+ const empty=node('div','','empty')
+ empty.append(icon('lite'),icon('pro'),el('#notice'));box.append(empty)
+ el('#notice').textContent=access.blocked?'Downloads are paused for this account.':!access.us?'Beta downloads are available in the US only.':a?.status==='approved'?'You’re approved. The Mac installer isn’t available yet.':a?.status==='pending'?'Application received. Your downloads will appear here after approval.':a?.status==='waitlisted'||access.waiting?'You’re on the waitlist.':a?'No downloads are available for this account.':access.owner?'No Mac installers are available yet.':config.open?'Apply for access to download Lumnos for Mac.':'Beta applications are closed. No downloads are available yet.'
+ if(!a&&!access.blocked&&!access.waiting&&!access.owner){const link=node('a',config.open?(access.us?'Apply for beta':'Join waitlist'):'Preview signup','cta');link.href='/account?view='+(access.us?'apply':'waitlist');empty.append(link)}
+ return
+ }
+ el('#notice').textContent='For Apple silicon Macs running macOS 26 or later.'
+ for(const r of releases){
+ const label='Lumnos '+(r.edition==='lite'?'Lite':'Pro')
+ const btn=node('button','Download ↓','primary'),row=node('article',''),info=node('div','')
+ btn.setAttribute('aria-label','Download '+label)
+ info.append(node('strong',label),node('small',(r.edition==='lite'?'16':'48')+' GB memory · '+(r.bytes/1048576).toFixed(1)+' MB'))
+ row.append(icon(r.edition),info,btn);box.append(row)
+ btn.onclick=async()=>{btn.disabled=true;btn.textContent='Downloading…';try{
  const {token}=await api('/ticket',{edition:r.edition})
  const res=await fetch('/redeem',{method:'POST',headers:{Authorization:'Bearer '+await Clerk.session.getToken(),'Content-Type':'application/json'},body:JSON.stringify({token,edition:r.edition})})
  if(!res.ok)throw Error()
  const blob=await res.blob(),hash=await crypto.subtle.digest('SHA-256',await blob.arrayBuffer())
  if(Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join('')!==r.sha)throw Error()
  const link=node('a','');link.href=URL.createObjectURL(blob);link.download='Lumnos-'+r.edition+'.dmg';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),60000)
- }finally{btn.disabled=false}}
+ }catch{el('#error').textContent='Download failed. Try again or contact support.'}finally{btn.disabled=false;btn.textContent='Download ↓'}}
  }
  box.append(node('p','Open the disk image, drag Lumnos into Applications and launch it. Stay online for setup.'))
 }
@@ -214,7 +224,7 @@ function dashboard(a){
  el('#until').textContent=a.owner?(a.admin?'Owner access verified.':'Admin tools require recent two-factor sign-in. Open Edit profile → Security to enroll, then sign in again.'):('Application: '+(app?.status||'Not submitted')+(app?.activated&&app.plan==='trial'?' · Trial ends '+date(a.end):''))
  el('#notice').textContent=!a.us?'New activations and downloads are limited to US connections.':!eligible?'Downloads require beta approval.':!a.releases.length?'Approved. No signed installer is available yet.':'Your downloads are ready.'
  el('#email').textContent=(a.name?'Welcome, '+a.name+' · ':'')+Clerk.user.primaryEmailAddress.emailAddress
- el('#account').insertBefore(el('#enroll'),el('#files'));formFor(a);showFiles(a)
+ el('#account').insertBefore(el('#enroll'),el('#files'));if(config.open&&params.has('view'))formFor(a);showFiles(a)
  el('#connect').hidden=!(eligible||a.admin)
  if(a.waiting){const b=node('button','Leave waitlist and unsubscribe');b.onclick=async()=>{await api('/leave');location.reload()};el('#hero').append(node('p','On the waitlist · '+countryNames.of(a.waiting.country)),b)}
  if(a.admin)review()
