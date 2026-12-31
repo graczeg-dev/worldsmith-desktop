@@ -49,6 +49,7 @@ async function api(endpoint, data) {
 function state() {
   return {
     signed: !!session.token,
+    complimentary: session.end === 253402300798 && valid(session, config),
     admin: session.end === 253402300799 && valid(session, config),
     device: session.device.slice(0, 8),
     days: valid(session, config) ? Math.ceil((session.end - now()) / 86400) : 0,
